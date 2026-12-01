@@ -174,8 +174,8 @@ package "card" as card {
         +getFileBySfi(sfi: Byte) → ElementaryFile?
         +getFileByLid(lid: Short) → ElementaryFile?
         +getFiles() → Set<ElementaryFile>
-        +<color:blue>getCounterValuesBySfi(sfi: Byte) → SortedMap<Int, Int>?
-        +<color:blue>getCounterValuesByLid(lid: Short) → SortedMap<Int, Int>?
+        +<color:blue>getCounterValuesBySfi(sfi: Byte) → Map<Int, Int>?
+        +<color:blue>getCounterValuesByLid(lid: Short) → Map<Int, Int>?
         +<color:blue>getMatchingRecordNumbers(commandId: Int) → List<Int>?
 
         +isDfRatified() → Boolean
@@ -212,7 +212,7 @@ package "card" as card {
     class "ElementaryFile" as ElementaryFile <<data>> <<green>> {
         +val sfi: Byte
         +val header: FileHeader?
-        +<color:blue>val records: SortedMap<Int, ByteArray>
+        +<color:blue>val records: Map<Int, ByteArray>
     }
     class "FileHeader" as FileHeader <<data>> <<green>> {
         +val lid: Short

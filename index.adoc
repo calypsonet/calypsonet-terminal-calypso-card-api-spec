@@ -240,7 +240,6 @@ semantic intent rather than the syntactic form.
 | `List<T>`        | Ordered collection of `T` values, may contain duplicates.                           | `List<T>`, `Vec<T>`.
 | `Set<T>`         | Unordered collection of unique `T` values.                                          | `Set<T>`, `HashSet<T>`.
 | `Map<K,V>`       | Associative array binding keys of type `K` to values of type `V`.                   | `Map<K,V>`, `Dictionary<K,V>`, `HashMap<K,V>`.
-| `SortedMap<K,V>` | Associative array sorted by key.                                                    | `SortedMap<K,V>`, `BTreeMap<K,V>`.
 | `Any`            | Value of any type, root of the type hierarchy.                                      | `Object`, `Any`, `object`, `Box<dyn Any>`.
 | `T?`             | Nullable value: either a `T` value or `null`.                                       | `Integer`/`Short`/`Byte` (boxed), `Optional<T>`, `T?`, `Option<T>`.
 | `null`           | Absence of value, the alternative held by a nullable type.                          | `null`, `nil`, `None`.
@@ -821,7 +820,7 @@ include::uml/class-diagram.puml[Terminal Calypso Card API class diagram]
 | Metadata of the file. `null` when not yet set.
 
 | `records`
-| `SortedMap<Int, ByteArray>`
+| `Map<Int, ByteArray>`
 | --
 | 3.0
 | Known content of every record, indexed by record number. For a *binary* file, the whole content is carried
@@ -1313,14 +1312,14 @@ Failed write commands do not update the in-memory image.
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Signature      | `getCounterValuesByLid(lid: Short) -> SortedMap<Int, Int>?`
+| Signature      | `getCounterValuesByLid(lid: Short) -> Map<Int, Int>?`
 | Since          | 3.0
 | Description
 | Values of the counters carried by the EF whose LID matches, indexed by counter number. Each value is decoded
   from the 3-byte slice at offset `(n - 1) * 3` of record #1, for both `COUNTERS` and `SIMULATED_COUNTERS`
   files; a trailing slice shorter than 3 bytes yields no entry.
 | Parameters     | `lid` -- the LID of the EF whose counter values are requested.
-| Returns        | A `SortedMap<Int, Int>`, empty if record #1 of that EF has not been read yet.
+| Returns        | A `Map<Int, Int>`, empty if record #1 of that EF has not been read yet.
   `null` if no EF with this LID is known, or if its type carries no counters.
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
 | Errors         | None.
@@ -1331,14 +1330,14 @@ Failed write commands do not update the in-memory image.
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Signature      | `getCounterValuesBySfi(sfi: Byte) -> SortedMap<Int, Int>?`
+| Signature      | `getCounterValuesBySfi(sfi: Byte) -> Map<Int, Int>?`
 | Since          | 3.0
 | Description
 | Values of the counters carried by the EF whose SFI matches, indexed by counter number. Each value is decoded
   from the 3-byte slice at offset `(n - 1) * 3` of record #1, for both `COUNTERS` and `SIMULATED_COUNTERS`
   files; a trailing slice shorter than 3 bytes yields no entry.
 | Parameters     | `sfi` -- the SFI of the EF whose counter values are requested.
-| Returns        | A `SortedMap<Int, Int>`, empty if record #1 of that EF has not been read yet.
+| Returns        | A `Map<Int, Int>`, empty if record #1 of that EF has not been read yet.
   `null` if no EF with this SFI is known, or if its type carries no counters.
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
 | Errors         | None.
