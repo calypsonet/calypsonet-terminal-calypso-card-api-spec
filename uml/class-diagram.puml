@@ -187,7 +187,7 @@ package "card" as card {
 
         +isPinFeatureAvailable() → Boolean
         +isPinBlocked() → Boolean
-        +getPinAttemptRemaining() → Int
+        +<color:blue>getRemainingPinAttempts() → Int
 
         +isSvFeatureAvailable() → Boolean
         +getSvBalance() → Int
@@ -412,9 +412,9 @@ package "transaction" as transaction {
         +val searchData: ByteArray
         +val startAtRecord: Int = 1
         +val offset: Int = 0
-        +val repeatedOffset: Boolean = false
+        +val shouldRepeatOffset: Boolean = false
         +val mask: ByteArray? = null
-        +val fetchFirstMatchingResult: Boolean = false
+        +val shouldFetchFirstMatchingResult: Boolean = false
     }
     ' Errors
     exception "SessionBufferOverflow\nUnauthorizedKey\nInvalidPin\nInvalidCertificate\nInconsistentData\nInvalidCardSignature\nCardSignatureNotVerifiable\nCrypto\nCryptoIO" as errors <<error>> <<green>> {
