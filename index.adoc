@@ -1490,11 +1490,11 @@ Failed write commands do not update the in-memory image.
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Signature      | `getRemainingPinAttempts() -> Int`
+| Signature      | `getRemainingPinAttempts() -> Int?`
 | Since          | 1.0
-| Description    | Returns the number of PIN presentation attempts still remaining before the PIN becomes blocked.
-| Returns        | An `Int` value.
-| Pre-conditions | *State* -- the PIN has been checked.
+| Description    | Returns the number of PIN presentation attempts still remaining before the PIN becomes blocked, or `null` when the PIN status has not been obtained from the card.
+| Returns        | An `Int` value, or `null` when the PIN status has not been obtained.
+| Pre-conditions | None.
 | Errors         | None.
 | See also       | <<op_TransactionManager_prepareCheckPinStatus,`TransactionManager.prepareCheckPinStatus`>> +
                    <<op_TransactionManager_prepareVerifyPin,`TransactionManager.prepareVerifyPin`>>
@@ -1570,11 +1570,11 @@ Failed write commands do not update the in-memory image.
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Signature      | `getSvBalance() -> Int`
+| Signature      | `getSvBalance() -> Int?`
 | Since          | 1.0
-| Description    | Returns the current Stored Value (SV) balance held by the card, expressed in its monetary unit.
-| Returns        | An `Int` value.
-| Pre-conditions | *State* -- an *SV Get* command has been executed.
+| Description    | Returns the current Stored Value (SV) balance held by the card, expressed in its monetary unit, or `null` when no *SV Get* command has provided it.
+| Returns        | An `Int` value, or `null` when the balance has not been obtained.
+| Pre-conditions | None.
 | Errors         | None.
 | See also       | <<op_SecureSymmetricCryptoTransactionManager_prepareSvGet,`SecureSymmetricCryptoTransactionManager.prepareSvGet`>> +
                    <<op_SecureSymmetricCryptoTransactionManager_prepareSvDebit,`SecureSymmetricCryptoTransactionManager.prepareSvDebit`>> +
@@ -1651,11 +1651,11 @@ Failed write commands do not update the in-memory image.
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Signature      | `getSvLastTNum() -> Int`
+| Signature      | `getSvLastTNum() -> Int?`
 | Since          | 1.0
-| Description    | Returns the number of the last Stored Value (SV) transaction recorded on the card.
-| Returns        | An `Int` value.
-| Pre-conditions | *State* -- an *SV Get* command has been executed.
+| Description    | Returns the number of the last Stored Value (SV) transaction recorded on the card, or `null` when no *SV Get* command has provided it.
+| Returns        | An `Int` value, or `null` when the number has not been obtained.
+| Pre-conditions | None.
 | Errors         | None.
 | See also       | <<op_SecureSymmetricCryptoTransactionManager_prepareSvGet,`SecureSymmetricCryptoTransactionManager.prepareSvGet`>> +
                    <<op_SecureSymmetricCryptoTransactionManager_prepareSvDebit,`SecureSymmetricCryptoTransactionManager.prepareSvDebit`>> +
@@ -1762,11 +1762,11 @@ is therefore an *upper bound* of the counter actually held by the card. See
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Signature      | `isDfRatified() -> Boolean`
+| Signature      | `isDfRatified() -> Boolean?`
 | Since          | 1.0
-| Description    | Tells whether the last session has been ratified.
-| Returns        | A `Boolean` value.
-| Pre-conditions | *State* -- a secure session is open.
+| Description    | Tells whether the last session has been ratified, or `null` when no secure session opening has provided the ratification state.
+| Returns        | A `Boolean` value, or `null` when the ratification state has not been obtained.
+| Pre-conditions | None.
 | Errors         | None.
 | See also       | <<op_CalypsoCardSelectionExtension_preparePreOpenSecureSession,`CalypsoCardSelectionExtension.preparePreOpenSecureSession`>> +
                    <<op_SecureSymmetricCryptoTransactionManager_prepareOpenSecureSession,`SecureSymmetricCryptoTransactionManager.prepareOpenSecureSession`>>
@@ -1819,11 +1819,11 @@ is therefore an *upper bound* of the counter actually held by the card. See
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Signature      | `isPinBlocked() -> Boolean`
+| Signature      | `isPinBlocked() -> Boolean?`
 | Since          | 1.0
-| Description    | Indicates whether the PIN is blocked.
-| Returns        | A `Boolean` value.
-| Pre-conditions | *State* -- the PIN has been checked.
+| Description    | Indicates whether the PIN is blocked, or `null` when the PIN status has not been obtained from the card.
+| Returns        | A `Boolean` value, or `null` when the PIN status has not been obtained.
+| Pre-conditions | None.
 | Errors         | None.
 | See also       | <<op_TransactionManager_prepareCheckPinStatus,`TransactionManager.prepareCheckPinStatus`>> +
                    <<op_TransactionManager_prepareVerifyPin,`TransactionManager.prepareVerifyPin`>>

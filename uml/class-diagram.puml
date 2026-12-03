@@ -178,7 +178,7 @@ package "card" as card {
         +<color:blue>getCounterValuesByLid(lid: Short) → Map<Int, Int>?
         +<color:blue>getMatchingRecordNumbers(commandId: Int) → List<Int>?
 
-        +isDfRatified() → Boolean
+        +<color:blue>isDfRatified() → Boolean?
         +<color:blue>getTransactionCounter() → Int?
 
         +isPkiModeSupported() → Boolean
@@ -186,12 +186,12 @@ package "card" as card {
         +isRatificationOnDeselectSupported() → Boolean
 
         +isPinFeatureAvailable() → Boolean
-        +isPinBlocked() → Boolean
-        +<color:blue>getRemainingPinAttempts() → Int
+        +<color:blue>isPinBlocked() → Boolean?
+        +<color:blue>getRemainingPinAttempts() → Int?
 
         +isSvFeatureAvailable() → Boolean
-        +getSvBalance() → Int
-        +getSvLastTNum() → Int
+        +<color:blue>getSvBalance() → Int?
+        +<color:blue>getSvLastTNum() → Int?
         +getSvLoadLogRecord() → SvLoadLogRecord?
         +<color:blue>getSvLoadLogRecordRawData() → ByteArray?
         +getSvDebitLogLastRecord() → SvDebitLogRecord?
