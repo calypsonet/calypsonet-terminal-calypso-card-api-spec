@@ -225,8 +225,13 @@ A predicate that answers for a capability distinguishes two questions: `...Suppo
 that the product or the application declares, while `...Available` states that the capability can be used in
 the present context.
 
-`get...` names an operation that takes parameters. A parameterless accessor is a property; a parameterless
-operation that is not an accessor names its act.
+An accessor names what it gives, and never carries a `get` prefix: a parameterless one is a property, and a
+parameterised one is an operation whose name states what it returns. An operation that is not an accessor
+names its act.
+
+An SPI type of a public API carries no `Spi` suffix: its namespace and its name already state the role. The
+suffix is reserved for the internal and contract APIs, where it distinguishes the side one implements from
+the side one calls.
 
 A name that carries a time quantity states its encoding: a *duration* ends with the suffix of its unit, and an
 *instant* ends with `...LocalEpochSeconds`, meaning the number of seconds
@@ -292,6 +297,18 @@ Each operation defined in this document is described by a table of the form:
 | Errors         | A list of error conditions a correct caller must handle, each mapped to a specific error type.
 | See also       | Cross-references to related operations or types, each a hyperlink to the corresponding table. Present only when applicable.
 |===
+
+==== Presentation order
+
+Within a `===` section, types are presented in the alphabetical order of their names.
+
+Within a type, the order follows the form of the presentation:
+
+* *properties* are presented in a single table, in the order of the UML class diagram
+  (<<sec_class_diagram>>), grouped by subject. A table is read as a whole, so the grouping is what informs the
+  reader, and the diagram and this document therefore present the same members in the same order;
+* *operations* are presented each in its own section, in the alphabetical order of their names, a run of
+  sections being navigated by scrolling rather than taken in at a glance.
 
 ==== Operation contracts
 
@@ -1230,6 +1247,78 @@ A `CalypsoCard` carries: application identification (revision, class, DF name, s
 The `CalypsoCard` instance bound to a transaction is a *dynamic view* of the card image, updated after every successful command.
 Failed write commands do not update the in-memory image.
 
+[[op_CalypsoCard_counterValuesByLid]]
+===== Counter Values By LID
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Signature      | `counterValuesByLid(lid: Short) -> Map<Int, Int>?`
+| Since          | 3.0
+| Description
+| Values of the counters carried by the EF whose LID matches, indexed by counter number. Each value is decoded
+  from the 3-byte slice at offset `(n - 1) * 3` of record #1, for both `COUNTERS` and `SIMULATED_COUNTERS`
+  files; a trailing slice shorter than 3 bytes yields no entry.
+| Parameters     | `lid` -- the LID of the EF whose counter values are requested.
+| Returns        | A `Map<Int, Int>`, empty if record #1 of that EF has not been read yet.
+  `null` if no EF with this LID is known, or if its type carries no counters.
+| Pre-conditions | *Argument* -- every parameter is non-`null`.
+| Errors         | None.
+|===
+
+[[op_CalypsoCard_counterValuesBySfi]]
+===== Counter Values By SFI
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Signature      | `counterValuesBySfi(sfi: Byte) -> Map<Int, Int>?`
+| Since          | 3.0
+| Description
+| Values of the counters carried by the EF whose SFI matches, indexed by counter number. Each value is decoded
+  from the 3-byte slice at offset `(n - 1) * 3` of record #1, for both `COUNTERS` and `SIMULATED_COUNTERS`
+  files; a trailing slice shorter than 3 bytes yields no entry.
+| Parameters     | `sfi` -- the SFI of the EF whose counter values are requested.
+| Returns        | A `Map<Int, Int>`, empty if record #1 of that EF has not been read yet.
+  `null` if no EF with this SFI is known, or if its type carries no counters.
+| Pre-conditions | *Argument* -- every parameter is non-`null`.
+| Errors         | None.
+|===
+
+[[op_CalypsoCard_fileByLid]]
+===== File By LID
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Signature      | `fileByLid(lid: Short) -> ElementaryFile?`
+| Since          | 1.0
+| Description
+| EF whose LID matches; `null` if not found.
+
+  Note that when a secure session is running, the returned object carries all in-session modifications,
+  which are rolled back if the secure session fails.
+| Parameters     | `lid` -- the LID to search.
+| Returns        | An <<type_ElementaryFile,`ElementaryFile`>>, or `null` if not found.
+| Pre-conditions | *Argument* -- every parameter is non-`null`.
+| Errors         | None.
+|===
+
+[[op_CalypsoCard_fileBySfi]]
+===== File By SFI
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Signature      | `fileBySfi(sfi: Byte) -> ElementaryFile?`
+| Since          | 1.0
+| Description
+| EF whose SFI matches; `null` if not found, or if `sfi == 0`.
+
+  Note that when a secure session is running, the returned object carries all in-session modifications,
+  which are rolled back if the secure session fails.
+| Parameters     | `sfi` -- the SFI to search.
+| Returns        | An <<type_ElementaryFile,`ElementaryFile`>>, or `null` if not found, or if `sfi == 0`.
+| Pre-conditions | *Argument* -- every parameter is non-`null`.
+| Errors         | None.
+|===
+
 [[op_CalypsoCard_getAllSvDebitLogRecords]]
 ===== Get All SV Debit Log Records
 
@@ -1349,42 +1438,6 @@ Failed write commands do not update the in-memory image.
                    <<op_SecurePkiModeTransactionManager_prepareOpenSecureSession,`SecurePkiModeTransactionManager.prepareOpenSecureSession`>>
 |===
 
-[[op_CalypsoCard_getCounterValuesByLid]]
-===== Get Counter Values By LID
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getCounterValuesByLid(lid: Short) -> Map<Int, Int>?`
-| Since          | 3.0
-| Description
-| Values of the counters carried by the EF whose LID matches, indexed by counter number. Each value is decoded
-  from the 3-byte slice at offset `(n - 1) * 3` of record #1, for both `COUNTERS` and `SIMULATED_COUNTERS`
-  files; a trailing slice shorter than 3 bytes yields no entry.
-| Parameters     | `lid` -- the LID of the EF whose counter values are requested.
-| Returns        | A `Map<Int, Int>`, empty if record #1 of that EF has not been read yet.
-  `null` if no EF with this LID is known, or if its type carries no counters.
-| Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_getCounterValuesBySfi]]
-===== Get Counter Values By SFI
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getCounterValuesBySfi(sfi: Byte) -> Map<Int, Int>?`
-| Since          | 3.0
-| Description
-| Values of the counters carried by the EF whose SFI matches, indexed by counter number. Each value is decoded
-  from the 3-byte slice at offset `(n - 1) * 3` of record #1, for both `COUNTERS` and `SIMULATED_COUNTERS`
-  files; a trailing slice shorter than 3 bytes yields no entry.
-| Parameters     | `sfi` -- the SFI of the EF whose counter values are requested.
-| Returns        | A `Map<Int, Int>`, empty if record #1 of that EF has not been read yet.
-  `null` if no EF with this SFI is known, or if its type carries no counters.
-| Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | None.
-|===
-
 [[op_CalypsoCard_getDfName]]
 ===== Get DF Name
 
@@ -1416,42 +1469,6 @@ Failed write commands do not update the in-memory image.
                    <<op_CalypsoCardSelectionExtension_prepareSelectFileByControl,`CalypsoCardSelectionExtension.prepareSelectFileByControl`>> +
                    <<op_TransactionManager_prepareSelectFileByLid,`TransactionManager.prepareSelectFileByLid`>> +
                    <<op_TransactionManager_prepareSelectFileByControl,`TransactionManager.prepareSelectFileByControl`>>
-|===
-
-[[op_CalypsoCard_getFileByLid]]
-===== Get File By LID
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getFileByLid(lid: Short) -> ElementaryFile?`
-| Since          | 1.0
-| Description
-| EF whose LID matches; `null` if not found.
-
-  Note that when a secure session is running, the returned object carries all in-session modifications,
-  which are rolled back if the secure session fails.
-| Parameters     | `lid` -- the LID to search.
-| Returns        | An <<type_ElementaryFile,`ElementaryFile`>>, or `null` if not found.
-| Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_getFileBySfi]]
-===== Get File By SFI
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getFileBySfi(sfi: Byte) -> ElementaryFile?`
-| Since          | 1.0
-| Description
-| EF whose SFI matches; `null` if not found, or if `sfi == 0`.
-
-  Note that when a secure session is running, the returned object carries all in-session modifications,
-  which are rolled back if the secure session fails.
-| Parameters     | `sfi` -- the SFI to search.
-| Returns        | An <<type_ElementaryFile,`ElementaryFile`>>, or `null` if not found, or if `sfi == 0`.
-| Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | None.
 |===
 
 [[op_CalypsoCard_getFiles]]
@@ -1527,24 +1544,6 @@ Failed write commands do not update the in-memory image.
                    <<op_SecureSymmetricCryptoTransactionManager_prepareSvDebit,`SecureSymmetricCryptoTransactionManager.prepareSvDebit`>> +
                    <<op_SecureSymmetricCryptoTransactionManager_prepareSvReload,`SecureSymmetricCryptoTransactionManager.prepareSvReload`>> +
                    <<op_SecureSymmetricCryptoTransactionManager_prepareSvUndebit,`SecureSymmetricCryptoTransactionManager.prepareSvUndebit`>>
-|===
-
-[[op_CalypsoCard_getMatchingRecordNumbers]]
-===== Get Matching Record Numbers
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getMatchingRecordNumbers(commandId: Int) -> List<Int>?`
-| Since          | 3.0
-| Description
-| Numbers of the records that matched the search command prepared with this identifier. When several search
-  commands share the same identifier, the numbers returned are those of the most recently processed one.
-| Parameters     | `commandId` -- the identifier attached to the search command when it was prepared.
-| Returns        | A `List<Int>`, empty if the search matched no record. `null` if no search command carrying
-  this identifier has been processed.
-| Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | None.
-| See also       | <<op_TransactionManager_prepareSearchRecords,`TransactionManager.prepareSearchRecords`>>
 |===
 
 [[op_CalypsoCard_getPlatform]]
@@ -1903,6 +1902,24 @@ is therefore an *upper bound* of the counter actually held by the card. See
 | Returns        | `true` if the card has the Stored Value feature, `false` otherwise.
 | Pre-conditions | None.
 | Errors         | None.
+|===
+
+[[op_CalypsoCard_matchingRecordNumbers]]
+===== Matching Record Numbers
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Signature      | `matchingRecordNumbers(commandId: Int) -> List<Int>?`
+| Since          | 3.0
+| Description
+| Numbers of the records that matched the search command prepared with this identifier. When several search
+  commands share the same identifier, the numbers returned are those of the most recently processed one.
+| Parameters     | `commandId` -- the identifier attached to the search command when it was prepared.
+| Returns        | A `List<Int>`, empty if the search matched no record. `null` if no search command carrying
+  this identifier has been processed.
+| Pre-conditions | *Argument* -- every parameter is non-`null`.
+| Errors         | None.
+| See also       | <<op_TransactionManager_prepareSearchRecords,`TransactionManager.prepareSearchRecords`>>
 |===
 
 [[type_CalypsoCardApiFactory]]
@@ -3644,7 +3661,7 @@ Stored Value application to link (5 to 16 bytes) or an empty `ByteArray` for `ST
   modes.
 
   Once processed, the numbers of the matching records are available in the <<type_CalypsoCard,`CalypsoCard`>>
-  through <<op_CalypsoCard_getMatchingRecordNumbers,`getMatchingRecordNumbers`>> called with `commandId`, and
+  through <<op_CalypsoCard_matchingRecordNumbers,`matchingRecordNumbers`>> called with `commandId`, and
   the content of the first matching record in the same `CalypsoCard` when requested.
 
   The following `processCommands()` does not fail whatever the existence of the targeted file or the validity of
@@ -3658,7 +3675,7 @@ Stored Value application to link (5 to 16 bytes) or an empty `ByteArray` for `ST
   *Argument* -- the input data is consistent. +
   *State* -- no secure session is open.
 | Errors         | None.
-| See also       | <<type_SearchCommandData,`SearchCommandData`>>, <<op_CalypsoCard_getMatchingRecordNumbers,`CalypsoCard.getMatchingRecordNumbers`>>
+| See also       | <<type_SearchCommandData,`SearchCommandData`>>, <<op_CalypsoCard_matchingRecordNumbers,`CalypsoCard.matchingRecordNumbers`>>
 |===
 
 [[op_TransactionManager_prepareSelectFileByControl]]
@@ -3699,7 +3716,7 @@ Stored Value application to link (5 to 16 bytes) or an empty `ByteArray` for `ST
   has been called on the security settings; the `CalypsoCard` may then simply not be updated.
 
   Once processed, the data is available in the <<type_CalypsoCard,`CalypsoCard`>> through
-  <<op_CalypsoCard_getFileBySfi,`getFileBySfi`>> / <<op_CalypsoCard_getFileByLid,`getFileByLid`>> and
+  <<op_CalypsoCard_fileBySfi,`fileBySfi`>> / <<op_CalypsoCard_fileByLid,`fileByLid`>> and
   <<type_ElementaryFile,`ElementaryFile.header`>>.
 | Parameters     | `lid` -- the LID of the EF to select.
 | Returns        | The current instance (`Self`).

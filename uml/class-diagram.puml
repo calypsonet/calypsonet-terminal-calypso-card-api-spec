@@ -171,12 +171,12 @@ package "card" as card {
         +getCaCertificate() → ByteArray
 
         +getDirectoryHeader() → DirectoryHeader?
-        +getFileBySfi(sfi: Byte) → ElementaryFile?
-        +getFileByLid(lid: Short) → ElementaryFile?
+        +<color:blue>fileBySfi(sfi: Byte) → ElementaryFile?
+        +<color:blue>fileByLid(lid: Short) → ElementaryFile?
         +getFiles() → Set<ElementaryFile>
-        +<color:blue>getCounterValuesBySfi(sfi: Byte) → Map<Int, Int>?
-        +<color:blue>getCounterValuesByLid(lid: Short) → Map<Int, Int>?
-        +<color:blue>getMatchingRecordNumbers(commandId: Int) → List<Int>?
+        +<color:blue><color:blue>counterValuesBySfi(sfi: Byte) → Map<Int, Int>?
+        +<color:blue><color:blue>counterValuesByLid(lid: Short) → Map<Int, Int>?
+        +<color:blue><color:blue>matchingRecordNumbers(commandId: Int) → List<Int>?
 
         +<color:blue>isDfRatified() → Boolean?
         +<color:blue>getTransactionCounter() → Int?
