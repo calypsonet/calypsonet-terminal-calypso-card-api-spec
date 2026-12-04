@@ -194,10 +194,10 @@ package "card" as card {
         +<color:blue>getSvLastTNum() → Int?
         +getSvLoadLogRecord() → SvLoadLogRecord?
         +<color:blue>getSvLoadLogRecordRawData() → ByteArray?
-        +getSvDebitLogLastRecord() → SvDebitLogRecord?
-        +<color:blue>getSvDebitLogLastRecordRawData() → ByteArray?
-        +getSvDebitLogAllRecords() → List<SvDebitLogRecord>
-        +<color:blue>getSvDebitLogAllRecordsRawData() → List<ByteArray>
+        +<color:blue>getLastSvDebitLogRecord() → SvDebitLogRecord?
+        +<color:blue>getLastSvDebitLogRecordRawData() → ByteArray?
+        +<color:blue>getAllSvDebitLogRecords() → List<SvDebitLogRecord>
+        +<color:blue>getAllSvDebitLogRecordsRawData() → List<ByteArray>
     }
     class "DirectoryHeader" as DirectoryHeader <<data>> <<green>> {
         +val lid: Short
