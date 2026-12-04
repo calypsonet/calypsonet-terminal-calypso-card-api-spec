@@ -191,7 +191,7 @@ package "card" as card {
 
         +isSvFeatureAvailable() → Boolean
         +<color:blue>getSvBalance() → Int?
-        +<color:blue>getSvLastTNum() → Int?
+        +<color:blue>getLastSvTransactionNumber() → Int?
         +getSvLoadLogRecord() → SvLoadLogRecord?
         +<color:blue>getSvLoadLogRecordRawData() → ByteArray?
         +<color:blue>getLastSvDebitLogRecord() → SvDebitLogRecord?

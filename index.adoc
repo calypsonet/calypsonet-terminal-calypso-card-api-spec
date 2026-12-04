@@ -1505,6 +1505,23 @@ Failed write commands do not update the in-memory image.
 | See also       | <<op_CalypsoCard_getLastSvDebitLogRecord,`getLastSvDebitLogRecord`>>
 |===
 
+[[op_CalypsoCard_getLastSvTransactionNumber]]
+===== Get Last SV Transaction Number
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Signature      | `getLastSvTransactionNumber() -> Int?`
+| Since          | 1.0
+| Description    | Returns the number of the last Stored Value (SV) transaction recorded on the card -- the *SV TNum* of the Calypso card specifications -- or `null` when no *SV Get* command has provided it.
+| Returns        | An `Int` value, or `null` when the number has not been obtained.
+| Pre-conditions | None.
+| Errors         | None.
+| See also       | <<op_SecureSymmetricCryptoTransactionManager_prepareSvGet,`SecureSymmetricCryptoTransactionManager.prepareSvGet`>> +
+                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvDebit,`SecureSymmetricCryptoTransactionManager.prepareSvDebit`>> +
+                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvReload,`SecureSymmetricCryptoTransactionManager.prepareSvReload`>> +
+                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvUndebit,`SecureSymmetricCryptoTransactionManager.prepareSvUndebit`>>
+|===
+
 [[op_CalypsoCard_getMatchingRecordNumbers]]
 ===== Get Matching Record Numbers
 
@@ -1638,23 +1655,6 @@ Failed write commands do not update the in-memory image.
 | Since          | 1.0
 | Description    | Returns the current Stored Value (SV) balance held by the card, expressed in its monetary unit, or `null` when no *SV Get* command has provided it.
 | Returns        | An `Int` value, or `null` when the balance has not been obtained.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_SecureSymmetricCryptoTransactionManager_prepareSvGet,`SecureSymmetricCryptoTransactionManager.prepareSvGet`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvDebit,`SecureSymmetricCryptoTransactionManager.prepareSvDebit`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvReload,`SecureSymmetricCryptoTransactionManager.prepareSvReload`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvUndebit,`SecureSymmetricCryptoTransactionManager.prepareSvUndebit`>>
-|===
-
-[[op_CalypsoCard_getSvLastTNum]]
-===== Get SV Last T Num
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getSvLastTNum() -> Int?`
-| Since          | 1.0
-| Description    | Returns the number of the last Stored Value (SV) transaction recorded on the card, or `null` when no *SV Get* command has provided it.
-| Returns        | An `Int` value, or `null` when the number has not been obtained.
 | Pre-conditions | None.
 | Errors         | None.
 | See also       | <<op_SecureSymmetricCryptoTransactionManager_prepareSvGet,`SecureSymmetricCryptoTransactionManager.prepareSvGet`>> +
