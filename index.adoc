@@ -221,6 +221,13 @@ as-is in the UML class diagram (<<sec_class_diagram>>).
 A name denoting a Boolean states a predicate, never a noun: `is...` for a state or a quality of the subject,
 `has...` for the presence of something, and `should...` for an instruction given to the implementation.
 
+A predicate that answers for a capability distinguishes two questions: `...Supported` states a capability
+that the product or the application declares, while `...Available` states that the capability can be used in
+the present context.
+
+`get...` names an operation that takes parameters. A parameterless accessor is a property; a parameterless
+operation that is not an accessor names its act.
+
 A name that carries a time quantity states its encoding: a *duration* ends with the suffix of its unit, and an
 *instant* ends with `...LocalEpochSeconds`, meaning the number of seconds
 elapsed since 1 January 1970 at 0:00 in the *local time* of the network, as defined in the glossary.
@@ -1772,12 +1779,12 @@ is therefore an *upper bound* of the counter actually held by the card. See
                    <<op_SecureSymmetricCryptoTransactionManager_prepareOpenSecureSession,`SecureSymmetricCryptoTransactionManager.prepareOpenSecureSession`>>
 |===
 
-[[op_CalypsoCard_isExtendedModeSupported]]
-===== Is Extended Mode Supported
+[[op_CalypsoCard_isExtendedModeAvailable]]
+===== Is Extended Mode Available
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Signature      | `isExtendedModeSupported() -> Boolean`
+| Signature      | `isExtendedModeAvailable() -> Boolean`
 | Since          | 1.0
 | Description
 | Indicates whether the Extended Mode is supported. This indication is initially interpreted from the *Application
@@ -1829,12 +1836,12 @@ is therefore an *upper bound* of the counter actually held by the card. See
                    <<op_TransactionManager_prepareVerifyPin,`TransactionManager.prepareVerifyPin`>>
 |===
 
-[[op_CalypsoCard_isPinFeatureAvailable]]
-===== Is PIN Feature Available
+[[op_CalypsoCard_isPinFeatureSupported]]
+===== Is PIN Feature Supported
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Signature      | `isPinFeatureAvailable() -> Boolean`
+| Signature      | `isPinFeatureSupported() -> Boolean`
 | Since          | 1.0
 | Description    | Indicates whether the Calypso PIN feature is available. This indication is interpreted from the *Application Type* byte.
 | Returns        | `true` if the card has the PIN feature, `false` otherwise.
@@ -1885,12 +1892,12 @@ is therefore an *upper bound* of the counter actually held by the card. See
 | Errors         | None.
 |===
 
-[[op_CalypsoCard_isSvFeatureAvailable]]
-===== Is SV Feature Available
+[[op_CalypsoCard_isSvFeatureSupported]]
+===== Is SV Feature Supported
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Signature      | `isSvFeatureAvailable() -> Boolean`
+| Signature      | `isSvFeatureSupported() -> Boolean`
 | Since          | 1.0
 | Description    | Indicates whether the SV feature is available. This indication is interpreted from the *Application Type* byte.
 | Returns        | `true` if the card has the Stored Value feature, `false` otherwise.
@@ -4025,12 +4032,12 @@ Stored Value application to link (5 to 16 bytes) or an empty `ByteArray` for `ST
 | Purpose    | Interface that the application MUST implement to provide the current local time to the card extension. It is required to evaluate the validity of the token of a *Calypso HCE* application. See <<sec_hce_validity,HCE token validity>>.
 |===
 
-[[op_HceTimeProvider_getCurrentLocalEpochSeconds]]
-===== Get Current Local Epoch Seconds
+[[op_HceTimeProvider_provideCurrentLocalEpochSeconds]]
+===== Provide Current Local Epoch Seconds
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Signature      | `getCurrentLocalEpochSeconds() -> Long`
+| Signature      | `provideCurrentLocalEpochSeconds() -> Long`
 | Since          | 3.0
 | Description
 a| Returns the current time expressed in the same time reference as the *SN Header* of a Calypso HCE application,

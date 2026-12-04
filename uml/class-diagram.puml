@@ -80,7 +80,7 @@ package "spi" as calypsoCardSpi {
         +<color:blue>isCardRevoked(applicationSerialNumber: ByteArray) → Boolean
     }
     interface "<color:blue>HceTimeProvider" as HceTimeProvider <<red>> {
-        +<color:blue>getCurrentLocalEpochSeconds() → Long
+        +<color:blue>provideCurrentLocalEpochSeconds() → Long
     }
 }
 
@@ -182,14 +182,14 @@ package "card" as card {
         +<color:blue>getTransactionCounter() → Int?
 
         +isPkiModeSupported() → Boolean
-        +isExtendedModeSupported() → Boolean
+        +<color:blue>isExtendedModeAvailable() → Boolean
         +isRatificationOnDeselectSupported() → Boolean
 
-        +isPinFeatureAvailable() → Boolean
+        +<color:blue>isPinFeatureSupported() → Boolean
         +<color:blue>isPinBlocked() → Boolean?
         +<color:blue>getRemainingPinAttempts() → Int?
 
-        +isSvFeatureAvailable() → Boolean
+        +<color:blue>isSvFeatureSupported() → Boolean
         +<color:blue>getSvBalance() → Int?
         +<color:blue>getLastSvTransactionNumber() → Int?
         +getSvLoadLogRecord() → SvLoadLogRecord?
