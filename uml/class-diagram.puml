@@ -171,12 +171,7 @@ package "card" as card {
         +<color:blue>val caCertificate: ByteArray
 
         +<color:blue>val directoryHeader: DirectoryHeader?
-        +<color:blue>fileBySfi(sfi: Byte) → ElementaryFile?
-        +<color:blue>fileByLid(lid: Short) → ElementaryFile?
         +<color:blue>val files: Set<ElementaryFile>
-        +<color:blue>counterValuesBySfi(sfi: Byte) → Map<Int, Int>?
-        +<color:blue>counterValuesByLid(lid: Short) → Map<Int, Int>?
-        +<color:blue>matchingRecordNumbers(commandId: Int) → List<Int>?
 
         +<color:blue>val isDfRatified: Boolean?
         +<color:blue>val transactionCounter: Int?
@@ -198,6 +193,14 @@ package "card" as card {
         +<color:blue>val lastSvDebitLogRecordRawData: ByteArray?
         +<color:blue>val allSvDebitLogRecords: List<SvDebitLogRecord>
         +<color:blue>val allSvDebitLogRecordsRawData: List<ByteArray>
+
+        +<color:blue>fileBySfi(sfi: Byte) → ElementaryFile?
+        +<color:blue>fileByLid(lid: Short) → ElementaryFile?
+
+        +<color:blue>counterValuesBySfi(sfi: Byte) → Map<Int, Int>?
+        +<color:blue>counterValuesByLid(lid: Short) → Map<Int, Int>?
+
+        +<color:blue>matchingRecordNumbers(commandId: Int) → List<Int>?
     }
     class "DirectoryHeader" as DirectoryHeader <<data>> <<green>> {
         +val lid: Short
@@ -271,6 +274,9 @@ package "card" as card {
 package "transaction" as transaction {
     ' Card
     interface "«<back:yellow><color:blue>IsoCardTransactionManager</color></back>»\nTransactionManager" as TransactionManager {
+        +<color:blue>val secureSessionState: SecureSessionState
+        +<color:blue>val exchangedApdus: List<ByteArray>
+
         +<color:blue>prepareSelectFileByLid(lid: Short) → Self
         +<color:blue>prepareSelectFileByControl(selectFileControl: SelectFileControl) → Self
 
@@ -317,9 +323,6 @@ package "transaction" as transaction {
         +prepareChangePin(newPin: ByteArray) → Self
 
         +prepareGenerateAsymmetricKeyPair() → Self
-
-        +<color:blue>val secureSessionState: SecureSessionState
-        +<color:blue>val exchangedApdus: List<ByteArray>
     }
     enum "<color:blue>SecureSessionState" as SecureSessionState <<green>> {
         +<color:blue>NO_SESSION
