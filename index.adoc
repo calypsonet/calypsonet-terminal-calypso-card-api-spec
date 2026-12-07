@@ -282,6 +282,24 @@ The *Purpose* row states, in one or two sentences, the responsibility of the typ
 obtained. It is meant to be scanned, not read: any content that requires structure or depth -- rules, lists,
 notes, value tables or examples -- is placed as prose below the table.
 
+==== Property tables
+
+The properties of a type -- its members read without an argument -- are gathered in a single table, whose
+columns are:
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Name        | The property's normalized name.
+| Type        | The property's data type.
+| Default     | The value the property takes when the application leaves it unset. Present only for a *Data* type, whose properties are set by the application when it builds the instance.
+| Since       | The version of the API in which the property was introduced.
+| Description | A normative description of the value the property reads.
+|===
+
+A property has neither parameter nor pre-condition, and raises no error: reading it is always legitimate, and
+the absence of a value is carried by the type, a nullable property reading `null`. An accessor that cannot
+answer under those terms is an operation, and is described by an operation table.
+
 ==== Operation tables
 
 Each operation defined in this document is described by a table of the form:
@@ -302,7 +320,11 @@ Each operation defined in this document is described by a table of the form:
 
 Within a `===` section, types are presented in the alphabetical order of their names.
 
-Within a type, the order follows the form of the presentation:
+Within a type, the blocks follow one another in this order: the identity table, the prose that extends it, the
+properties, then the operations. The prose states what the type is and how an instance is obtained, which the
+reader needs before the list of members.
+
+The order within each block follows the form of the presentation:
 
 * *properties* are presented in a single table, in the order of the UML class diagram
   (<<sec_class_diagram>>), grouped by subject. A table is read as a whole, so the grouping is what informs the
@@ -605,11 +627,11 @@ diversification of the keys, so a card whose validity window has passed still au
 the expiry is attested by the card certificate and is not signalled by the card either. The verification therefore
 belongs to the terminal, and this specification splits it in three.
 
-*Decoding.* <<op_CalypsoCard_getHceTokenExpiryLocalEpochSeconds,`CalypsoCard.getHceTokenExpiryLocalEpochSeconds`>> exposes the
+*Decoding.* <<prop_CalypsoCard_hceTokenExpiryLocalEpochSeconds,`CalypsoCard.hceTokenExpiryLocalEpochSeconds`>> exposes the
 decoded header, converted into the number of seconds elapsed since 1 January 1970 at 0:00 local time, so that the
 ticketing layer can display it without knowing the Calypso encoding. It is part of the card image, and is therefore
 carried by an exported processed selection scenario.
-<<op_CalypsoCard_getApplicationSerialNumber,`getApplicationSerialNumber`>> keeps exposing the serial number with its
+<<prop_CalypsoCard_applicationSerialNumber,`applicationSerialNumber`>> keeps exposing the serial number with its
 two most significant bytes forced to `0`, so that the identity of the application does not change when its token
 is renewed.
 
@@ -620,13 +642,13 @@ the current time expressed in the same reference as the SN Header, that is **loc
 Header. The provider follows the rules stated in <<sec_app_services,Application-supplied services>>.
 
 *Reporting.* The outcome is always exposed, and never hides the card: an application whose token has expired is
-selected like any other, and <<op_CalypsoCard_isHceTokenValid,`CalypsoCard.isHceTokenValid`>> reports the
+selected like any other, and <<prop_CalypsoCard_isHceTokenValid,`CalypsoCard.isHceTokenValid`>> reports the
 verdict, so that the ticketing layer can decide what to do -- refuse the service, invite the holder to renew the
 token, or log the event.
 
 [cols="^.^3,^.^1", options="header"]
 |===
-| Situation | `isHceTokenValid()`
+| Situation | `isHceTokenValid`
 
 | The application is not HCE, or its SN Header is not significant | `null`
 | The validity has been evaluated | `true` or `false`
@@ -657,18 +679,18 @@ provider follows the rules stated in <<sec_app_services,Application-supplied ser
 it does when its list cannot be consulted is its own policy, not a third value of this API.
 
 The key of the lookup is the 8-byte application serial number, as
-<<op_CalypsoCard_getApplicationSerialNumber,`getApplicationSerialNumber`>> exposes it. For a *Calypso HCE*
+<<prop_CalypsoCard_applicationSerialNumber,`applicationSerialNumber`>> exposes it. For a *Calypso HCE*
 application, its two most significant bytes are forced to `0`, so the key does not change when the token is
 renewed: revoking an HCE instance survives the renewal of its token. No partial match is defined, a prefix of a
 serial number designating no single card.
 
 *Reporting.* The outcome is always exposed, and never hides the card: a revoked card is selected like any other,
-and <<op_CalypsoCard_isRevoked,`CalypsoCard.isRevoked`>> reports the verdict, so that the ticketing layer can
+and <<prop_CalypsoCard_isRevoked,`CalypsoCard.isRevoked`>> reports the verdict, so that the ticketing layer can
 decide what to do -- refuse the service, raise an alert, or log the event.
 
 [cols="^.^3,^.^1", options="header"]
 |===
-| Situation | `isRevoked()`
+| Situation | `isRevoked`
 
 | The status has been evaluated | `true` or `false`
 | No revocation status provider has been registered | `null`
@@ -704,7 +726,7 @@ application of the card are properties of the card product and of its revision, 
 specifications. This API exposes the value, not those properties.
 
 *Obtaining the value.* The counter travels in the response to the *Open Secure Session* command, and
-<<op_CalypsoCard_getTransactionCounter,`CalypsoCard.getTransactionCounter`>> exposes it. No dedicated command is
+<<prop_CalypsoCard_transactionCounter,`CalypsoCard.transactionCounter`>> exposes it. No dedicated command is
 issued for it: the value comes from an opening the application performs anyway. At least one opening, or one
 pre-opening prepared through
 <<op_CalypsoCardSelectionExtension_preparePreOpenSecureSession,`CalypsoCardSelectionExtension.preparePreOpenSecureSession`>>,
@@ -1247,6 +1269,282 @@ A `CalypsoCard` carries: application identification (revision, class, DF name, s
 The `CalypsoCard` instance bound to a transaction is a *dynamic view* of the card image, updated after every successful command.
 Failed write commands do not update the in-memory image.
 
+[cols="^.^1,^.^1,^.^1,.^5", options="header"]
+|===
+| Name | Type | Since | Description
+
+| [[prop_CalypsoCard_productType]] `productType`
+| `CalypsoCardProductType`
+| 3.0
+| Product type of the card, as a <<type_CalypsoCardProductType,`CalypsoCardProductType`>>.
+
+| [[prop_CalypsoCard_isHce]] `isHce`
+| `Boolean`
+| 3.0
+| Indicates whether the card is a Calypso HCE.
+
+| [[prop_CalypsoCard_isHceTokenValid]] `isHceTokenValid`
+| `Boolean?`
+| 3.0
+| Indicates whether the token of this *Calypso HCE* application is still valid, by comparison with the
+  time read from the registered <<type_HceTimeProvider,`HceTimeProvider`>>; `null` when the application
+  is not HCE, when its SN Header is not significant, or when no time provider was registered. See
+  <<sec_hce_validity,HCE token validity>>.
+
+| [[prop_CalypsoCard_hceTokenExpiryLocalEpochSeconds]] `hceTokenExpiryLocalEpochSeconds`
+| `Long?`
+| 3.0
+a| End of validity of the token declared by the SN Header of this *Calypso HCE* application, as the number of
+seconds elapsed since 1 January 1970 at 0:00 local time: a strictly positive `Long`, or `null` when the
+application is not HCE or when its SN Header is not significant.
+
+The SN Header encodes it as a number of half-days elapsed since 1 January 2010 at 0:00 local time; the
+conversion is performed by this API. See <<sec_hce_validity,HCE token validity>>.
+
+| [[prop_CalypsoCard_isDfInvalidated]] `isDfInvalidated`
+| `Boolean`
+| 3.0
+a| Indicates whether the current DF is invalidated. The invalidation status is determined either from the
+response to the *Select Application* command or from the response to a *Select File* (DF) command.
+
+For a `PRIME_REVISION_3` card, a `6283h` status word is returned in response to the *Select Application*
+command when the corresponding DF is invalidated. For older Calypso cards, it may be necessary to execute
+a *Select File* command in order to determine the invalidation status.
+
+| [[prop_CalypsoCard_isRevoked]] `isRevoked`
+| `Boolean?`
+| 3.0
+a| Indicates whether this card has been withdrawn from service by its issuer, as reported by the registered
+<<type_CardRevocationStatusProvider,`CardRevocationStatusProvider`>>; `null` when no provider was
+registered and the status could therefore not be verified.
+
+Not to be confused with <<prop_CalypsoCard_isDfInvalidated,`isDfInvalidated`>>, which reports an
+invalidation carried by the card itself. See <<sec_card_revocation,Card revocation>>.
+
+| [[prop_CalypsoCard_dfName]] `dfName`
+| `ByteArray`
+| 3.0
+| DF name (5 to 16 bytes), as per <<ref_iso7816,ISO/IEC 7816-4>>: a non-empty `ByteArray`. It also
+  corresponds to the complete representation of the target covered by the AID value supplied in the
+  selection command, the AID selecting the application by specifying all or part of the targeted DF name
+  (5 bytes minimum).
+
+| [[prop_CalypsoCard_applicationSerialNumber]] `applicationSerialNumber`
+| `ByteArray`
+| 3.0
+| Application Serial Number, an 8-byte value uniquely identifying the card application. For a *Calypso HCE*
+  application, the two most significant bytes -- the SN Header, which carries the end of validity of the
+  token -- are forced to `0`, so that the identity of the application does not change when its token is
+  renewed; the header is exposed by
+  <<prop_CalypsoCard_hceTokenExpiryLocalEpochSeconds,`hceTokenExpiryLocalEpochSeconds`>>.
+
+| [[prop_CalypsoCard_startupInfoRawData]] `startupInfoRawData`
+| `ByteArray`
+| 3.0
+| Raw Calypso startup information block -- the sequence of bytes from which the individual startup fields
+  (platform, application type and subtype, software issuer, version and revision, etc.) are derived: a
+  non-empty `ByteArray`.
+
+| [[prop_CalypsoCard_platform]] `platform`
+| `Byte`
+| 3.0
+| Platform identification byte, which references the card's chip.
+
+| [[prop_CalypsoCard_applicationType]] `applicationType`
+| `Byte`
+| 3.0
+| Application type byte, which encodes the product type together with its options.
+
+| [[prop_CalypsoCard_applicationSubtype]] `applicationSubtype`
+| `Byte`
+| 3.0
+| Application subtype byte, which references the card's file structure.
+
+| [[prop_CalypsoCard_softwareIssuer]] `softwareIssuer`
+| `Byte`
+| 3.0
+| Software issuer byte, identifying the issuer of the card's embedded software.
+
+| [[prop_CalypsoCard_softwareVersion]] `softwareVersion`
+| `Byte`
+| 3.0
+| Software version byte of the card's embedded software.
+
+| [[prop_CalypsoCard_softwareRevision]] `softwareRevision`
+| `Byte`
+| 3.0
+| Software revision byte of the card's embedded software.
+
+| [[prop_CalypsoCard_sessionModification]] `sessionModification`
+| `Byte`
+| 3.0
+| Session modification byte, which -- depending on the card -- caps either the number of bytes modifiable
+  or the number of write commands allowed within a secure session.
+
+| [[prop_CalypsoCard_traceabilityInformation]] `traceabilityInformation`
+| `ByteArray`
+| 3.0
+| Traceability information (software issuer ID and discretionary data): a `ByteArray`, empty if it has not
+  been retrieved through `prepareGetData`.
+
+| [[prop_CalypsoCard_cardPublicKey]] `cardPublicKey`
+| `ByteArray`
+| 3.0
+| Card public key: a `ByteArray`, empty if it has not been retrieved through `prepareGetData` or by the
+  opening of a PKI-mode secure session.
+
+| [[prop_CalypsoCard_cardCertificate]] `cardCertificate`
+| `ByteArray`
+| 3.0
+| Card certificate: a `ByteArray`, empty if it has not been retrieved through `prepareGetData` or by the
+  opening of a PKI-mode secure session.
+
+| [[prop_CalypsoCard_caCertificate]] `caCertificate`
+| `ByteArray`
+| 3.0
+| CA certificate: a `ByteArray`, empty if it has not been retrieved through `prepareGetData` or by the
+  opening of a PKI-mode secure session.
+
+| [[prop_CalypsoCard_directoryHeader]] `directoryHeader`
+| `DirectoryHeader?`
+| 3.0
+| Metadata of the current DF, as a <<type_DirectoryHeader,`DirectoryHeader`>>; `null` if no file selection
+  has set them, through `prepareSelectFileByLid` or `prepareSelectFileByControl`.
+
+| [[prop_CalypsoCard_files]] `files`
+| `Set<ElementaryFile>`
+| 3.0
+| All known EFs of the current DF, each an <<type_ElementaryFile,`ElementaryFile`>>: an empty `Set` if no EF
+  is known. During a secure session, this set reflects every in-session modification, which is rolled
+  back on session failure.
+
+| [[prop_CalypsoCard_isDfRatified]] `isDfRatified`
+| `Boolean?`
+| 3.0
+| Indicates whether the last session has been ratified; `null` when no secure session opening has provided
+  the ratification state.
+
+| [[prop_CalypsoCard_transactionCounter]] `transactionCounter`
+| `Int?`
+| 3.0
+a| Transaction counter reported by the card at the last *Open Secure Session*, whether that opening was
+performed by a session opening operation or by the pre-opening prepared during the card selection: an
+`Int`, or `null` when neither opening has been performed. The card returns it *after* that opening has
+consumed it, so the value is the one the card holds once the session is open, and not the one it held
+before. No dedicated command is issued to obtain it.
+
+A ticketing network typically watches this value to *anticipate the renewal* of a medium whose counter is
+running out, the card refusing the operations that consume the counter once it reaches zero.
+
+*Note:* operations that consume the counter without returning it -- a key or PIN decryption, a Stored
+Value operation performed outside a secure session -- decrement it without this value following. The
+value exposed here is therefore an *upper bound* of the counter actually held by the card. See
+<<sec_transaction_counter,Transaction counter>>.
+
+| [[prop_CalypsoCard_isPkiModeSupported]] `isPkiModeSupported`
+| `Boolean`
+| 3.0
+| Indicates whether Public Key Authentication is supported. This indication is interpreted from the
+  *Application Type* byte.
+
+| [[prop_CalypsoCard_isExtendedModeAvailable]] `isExtendedModeAvailable`
+| `Boolean`
+| 3.0
+| Indicates whether the Extended Mode is supported. This indication is initially interpreted from the
+  *Application Type* byte, but MAY be updated once the secure session is opened: depending on the type of
+  key used, the extended mode functionalities may not be available (for example with a non-AES key).
+
+| [[prop_CalypsoCard_isRatificationOnDeselectSupported]] `isRatificationOnDeselectSupported`
+| `Boolean`
+| 3.0
+| Indicates whether ratification happens on deselect (ratification command not required). This indication is
+  interpreted from the *Application Type* byte.
+
+| [[prop_CalypsoCard_isPinFeatureSupported]] `isPinFeatureSupported`
+| `Boolean`
+| 3.0
+| Indicates whether the Calypso PIN feature is available: `true` if the card has the PIN feature, `false`
+  otherwise. This indication is interpreted from the *Application Type* byte.
+
+| [[prop_CalypsoCard_isPinBlocked]] `isPinBlocked`
+| `Boolean?`
+| 3.0
+| Indicates whether the PIN is blocked; `null` when the PIN status has not been obtained from the card,
+  through `prepareCheckPinStatus` or `prepareVerifyPin`.
+
+| [[prop_CalypsoCard_remainingPinAttempts]] `remainingPinAttempts`
+| `Int?`
+| 3.0
+| Number of PIN presentation attempts still remaining before the PIN becomes blocked: an `Int`, or `null`
+  when the PIN status has not been obtained from the card, through `prepareCheckPinStatus` or
+  `prepareVerifyPin`.
+
+| [[prop_CalypsoCard_isSvFeatureSupported]] `isSvFeatureSupported`
+| `Boolean`
+| 3.0
+| Indicates whether the SV feature is available: `true` if the card has the Stored Value feature, `false`
+  otherwise. This indication is interpreted from the *Application Type* byte.
+
+| [[prop_CalypsoCard_svBalance]] `svBalance`
+| `Int?`
+| 3.0
+| Current Stored Value (SV) balance held by the card, expressed in its monetary unit: an `Int`, or `null`
+  when no *SV Get* command has provided it.
+
+| [[prop_CalypsoCard_lastSvTransactionNumber]] `lastSvTransactionNumber`
+| `Int?`
+| 3.0
+| Number of the last Stored Value (SV) transaction recorded on the card -- the *SV TNum* of the Calypso card
+  specifications: an `Int`, or `null` when no *SV Get* command has provided it.
+
+| [[prop_CalypsoCard_svLoadLogRecord]] `svLoadLogRecord`
+| `SvLoadLogRecord?`
+| 3.0
+| Last SV load log record, as an <<type_SvLoadLogRecord,`SvLoadLogRecord`>>; `null` if not available. Each
+  read returns a snapshot decoded from
+  <<prop_CalypsoCard_svLoadLogRecordRawData,`svLoadLogRecordRawData`>> at the time of the read.
+
+| [[prop_CalypsoCard_svLoadLogRecordRawData]] `svLoadLogRecordRawData`
+| `ByteArray?`
+| 3.0
+| Raw bytes of the last SV load log record: a non-empty `ByteArray`, or `null` if not available. The
+  <<type_SvLoadLogRecord,`SvLoadLogRecord`>> read from
+  <<prop_CalypsoCard_svLoadLogRecord,`svLoadLogRecord`>> at the same time is the decoding of this value;
+  both are `null` together.
+
+| [[prop_CalypsoCard_lastSvDebitLogRecord]] `lastSvDebitLogRecord`
+| `SvDebitLogRecord?`
+| 3.0
+| Last SV debit log record, as an <<type_SvDebitLogRecord,`SvDebitLogRecord`>>; `null` if not available.
+  Each read returns a snapshot decoded from
+  <<prop_CalypsoCard_lastSvDebitLogRecordRawData,`lastSvDebitLogRecordRawData`>> at the time of the read.
+
+| [[prop_CalypsoCard_lastSvDebitLogRecordRawData]] `lastSvDebitLogRecordRawData`
+| `ByteArray?`
+| 3.0
+| Raw bytes of the last SV debit log record: a non-empty `ByteArray`, or `null` if not available. The
+  <<type_SvDebitLogRecord,`SvDebitLogRecord`>> read from
+  <<prop_CalypsoCard_lastSvDebitLogRecord,`lastSvDebitLogRecord`>> at the same time is the decoding of
+  this value; both are `null` together.
+
+| [[prop_CalypsoCard_allSvDebitLogRecords]] `allSvDebitLogRecords`
+| `List<SvDebitLogRecord>`
+| 3.0
+| All SV debit log records read from the card, each an <<type_SvDebitLogRecord,`SvDebitLogRecord`>>: an
+  empty `List` if none has been read. Each read returns snapshots decoded from
+  <<prop_CalypsoCard_allSvDebitLogRecordsRawData,`allSvDebitLogRecordsRawData`>> at the time of the read,
+  in the same order.
+
+| [[prop_CalypsoCard_allSvDebitLogRecordsRawData]] `allSvDebitLogRecordsRawData`
+| `List<ByteArray>`
+| 3.0
+| Raw bytes of all SV debit log records read from the card: a `List` of non-empty raw records, empty if none
+  has been read. The list read from
+  <<prop_CalypsoCard_allSvDebitLogRecords,`allSvDebitLogRecords`>> at the same time has the same size and
+  order, each <<type_SvDebitLogRecord,`SvDebitLogRecord`>> being the decoding of the raw record at the
+  same position.
+|===
+
 [[op_CalypsoCard_counterValuesByLid]]
 ===== Counter Values By LID
 
@@ -1316,591 +1614,6 @@ Failed write commands do not update the in-memory image.
 | Parameters     | `sfi` -- the SFI to search.
 | Returns        | An <<type_ElementaryFile,`ElementaryFile`>>, or `null` if not found, or if `sfi == 0`.
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_getAllSvDebitLogRecords]]
-===== Get All SV Debit Log Records
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getAllSvDebitLogRecords() -> List<SvDebitLogRecord>`
-| Since          | 1.0
-| Description    | All SV debit log records read from the card. Each call returns snapshots decoded from the values returned by `getAllSvDebitLogRecordsRawData` at the time of the call, in the same order.
-| Returns        | A `List<SvDebitLogRecord>`; empty if no debit log record has been read.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_CalypsoCard_getAllSvDebitLogRecordsRawData,`getAllSvDebitLogRecordsRawData`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvGet,`SecureSymmetricCryptoTransactionManager.prepareSvGet`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvDebit,`SecureSymmetricCryptoTransactionManager.prepareSvDebit`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvReload,`SecureSymmetricCryptoTransactionManager.prepareSvReload`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvUndebit,`SecureSymmetricCryptoTransactionManager.prepareSvUndebit`>>
-|===
-
-[[op_CalypsoCard_getAllSvDebitLogRecordsRawData]]
-===== Get All SV Debit Log Records Raw Data
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getAllSvDebitLogRecordsRawData() -> List<ByteArray>`
-| Since          | 3.0
-| Description    | Returns the raw bytes of all SV debit log records read from the card. The list returned by `getAllSvDebitLogRecords` at the same time has the same size and order, each <<type_SvDebitLogRecord,`SvDebitLogRecord`>> being the decoding of the raw record at the same position.
-| Returns        | A `List<ByteArray>` of non-empty raw records; empty if no debit log record has been read.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_CalypsoCard_getAllSvDebitLogRecords,`getAllSvDebitLogRecords`>>
-|===
-
-[[op_CalypsoCard_getApplicationSerialNumber]]
-===== Get Application Serial Number
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getApplicationSerialNumber() -> ByteArray`
-| Since          | 1.0
-| Description    | Returns the Application Serial Number, an 8-byte value uniquely identifying the card application. For a *Calypso HCE* application, the two most significant bytes -- the SN Header, which carries the end of validity of the token -- are forced to `0`, so that the identity of the application does not change when its token is renewed; the header is exposed by <<op_CalypsoCard_getHceTokenExpiryLocalEpochSeconds,`getHceTokenExpiryLocalEpochSeconds`>>.
-| Returns        | A non-empty `ByteArray`.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_getApplicationSubtype]]
-===== Get Application Subtype
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getApplicationSubtype() -> Byte`
-| Since          | 1.0
-| Description    | Returns the application subtype byte, which references the card's file structure.
-| Returns        | A `Byte` value.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_getApplicationType]]
-===== Get Application Type
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getApplicationType() -> Byte`
-| Since          | 1.0
-| Description    | Returns the application type byte, which encodes the product type together with its options.
-| Returns        | A `Byte` value.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_getCaCertificate]]
-===== Get CA Certificate
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getCaCertificate() -> ByteArray`
-| Since          | 2.1
-| Description    | CA certificate; empty if not available.
-| Returns        | A `ByteArray`; empty if not available.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_CalypsoCardSelectionExtension_prepareGetData,`CalypsoCardSelectionExtension.prepareGetData`>> +
-                   <<op_TransactionManager_prepareGetData,`TransactionManager.prepareGetData`>> +
-                   <<op_SecurePkiModeTransactionManager_prepareOpenSecureSession,`SecurePkiModeTransactionManager.prepareOpenSecureSession`>>
-|===
-
-[[op_CalypsoCard_getCardCertificate]]
-===== Get Card Certificate
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getCardCertificate() -> ByteArray`
-| Since          | 2.1
-| Description    | Card certificate; empty if not available.
-| Returns        | A `ByteArray`; empty if not available.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_CalypsoCardSelectionExtension_prepareGetData,`CalypsoCardSelectionExtension.prepareGetData`>> +
-                   <<op_TransactionManager_prepareGetData,`TransactionManager.prepareGetData`>> +
-                   <<op_SecurePkiModeTransactionManager_prepareOpenSecureSession,`SecurePkiModeTransactionManager.prepareOpenSecureSession`>>
-|===
-
-[[op_CalypsoCard_getCardPublicKey]]
-===== Get Card Public Key
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getCardPublicKey() -> ByteArray`
-| Since          | 2.1
-| Description    | Card public key; empty if not available.
-| Returns        | A `ByteArray`; empty if not available.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_CalypsoCardSelectionExtension_prepareGetData,`CalypsoCardSelectionExtension.prepareGetData`>> +
-                   <<op_TransactionManager_prepareGetData,`TransactionManager.prepareGetData`>> +
-                   <<op_SecurePkiModeTransactionManager_prepareOpenSecureSession,`SecurePkiModeTransactionManager.prepareOpenSecureSession`>>
-|===
-
-[[op_CalypsoCard_getDfName]]
-===== Get DF Name
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getDfName() -> ByteArray`
-| Since          | 1.0
-| Description
-| DF name (5 to 16 bytes), as per <<ref_iso7816,ISO/IEC 7816-4>>. It also corresponds to the complete
-  representation of the target covered by the AID value supplied in the selection command: the AID selects the
-  application by specifying all or part of the targeted DF name (5 bytes minimum).
-| Returns        | A non-empty `ByteArray`.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_getDirectoryHeader]]
-===== Get Directory Header
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getDirectoryHeader() -> DirectoryHeader?`
-| Since          | 1.0
-| Description    | Metadata of the current DF; `null` if not set.
-| Returns        | A <<type_DirectoryHeader,`DirectoryHeader`>>, or `null` if not set.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_CalypsoCardSelectionExtension_prepareSelectFileByLid,`CalypsoCardSelectionExtension.prepareSelectFileByLid`>> +
-                   <<op_CalypsoCardSelectionExtension_prepareSelectFileByControl,`CalypsoCardSelectionExtension.prepareSelectFileByControl`>> +
-                   <<op_TransactionManager_prepareSelectFileByLid,`TransactionManager.prepareSelectFileByLid`>> +
-                   <<op_TransactionManager_prepareSelectFileByControl,`TransactionManager.prepareSelectFileByControl`>>
-|===
-
-[[op_CalypsoCard_getFiles]]
-===== Get Files
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getFiles() -> Set<ElementaryFile>`
-| Since          | 1.1
-| Description    | All known EFs of the current DF. During a secure session, this set reflects every in-session modification (which is rolled back on session failure).
-| Returns        | A `Set<ElementaryFile>`; empty if no EF is known.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_getHceTokenExpiryLocalEpochSeconds]]
-===== Get HCE Token Expiry Local Epoch Seconds
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getHceTokenExpiryLocalEpochSeconds() -> Long?`
-| Since          | 3.0
-| Description    | Returns the end of validity of the token declared by the SN Header of this *Calypso HCE* application, as the number of seconds elapsed since 1 January 1970 at 0:00 local time. The SN Header encodes it as a number of half-days elapsed since 1 January 2010 at 0:00 local time; the conversion is performed by this API. See <<sec_hce_validity,HCE token validity>>.
-| Returns        | A strictly positive `Long`, or `null` when the application is not HCE or when its SN Header is not significant.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_getLastSvDebitLogRecord]]
-===== Get Last SV Debit Log Record
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getLastSvDebitLogRecord() -> SvDebitLogRecord?`
-| Since          | 1.0
-| Description    | Last SV debit log record; `null` if not available. Each call returns a snapshot decoded from the value returned by `getLastSvDebitLogRecordRawData` at the time of the call.
-| Returns        | A <<type_SvDebitLogRecord,`SvDebitLogRecord`>>, or `null` if not available.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_CalypsoCard_getLastSvDebitLogRecordRawData,`getLastSvDebitLogRecordRawData`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvGet,`SecureSymmetricCryptoTransactionManager.prepareSvGet`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvDebit,`SecureSymmetricCryptoTransactionManager.prepareSvDebit`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvReload,`SecureSymmetricCryptoTransactionManager.prepareSvReload`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvUndebit,`SecureSymmetricCryptoTransactionManager.prepareSvUndebit`>>
-|===
-
-[[op_CalypsoCard_getLastSvDebitLogRecordRawData]]
-===== Get Last SV Debit Log Record Raw Data
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getLastSvDebitLogRecordRawData() -> ByteArray?`
-| Since          | 3.0
-| Description    | Returns the raw bytes of the last SV debit log record; `null` if not available. The <<type_SvDebitLogRecord,`SvDebitLogRecord`>> returned by `getLastSvDebitLogRecord` at the same time is the decoding of this value; both are `null` together.
-| Returns        | The non-empty raw bytes of the record, or `null` if not available.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_CalypsoCard_getLastSvDebitLogRecord,`getLastSvDebitLogRecord`>>
-|===
-
-[[op_CalypsoCard_getLastSvTransactionNumber]]
-===== Get Last SV Transaction Number
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getLastSvTransactionNumber() -> Int?`
-| Since          | 1.0
-| Description    | Returns the number of the last Stored Value (SV) transaction recorded on the card -- the *SV TNum* of the Calypso card specifications -- or `null` when no *SV Get* command has provided it.
-| Returns        | An `Int` value, or `null` when the number has not been obtained.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_SecureSymmetricCryptoTransactionManager_prepareSvGet,`SecureSymmetricCryptoTransactionManager.prepareSvGet`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvDebit,`SecureSymmetricCryptoTransactionManager.prepareSvDebit`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvReload,`SecureSymmetricCryptoTransactionManager.prepareSvReload`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvUndebit,`SecureSymmetricCryptoTransactionManager.prepareSvUndebit`>>
-|===
-
-[[op_CalypsoCard_getPlatform]]
-===== Get Platform
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getPlatform() -> Byte`
-| Since          | 1.0
-| Description    | Returns the platform identification byte, which references the card's chip.
-| Returns        | A `Byte` value.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_getProductType]]
-===== Get Product Type
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getProductType() -> CalypsoCardProductType`
-| Since          | 1.0
-| Description    | Returns the card product type (`PRIME_REVISION_1` / `PRIME_REVISION_2` / `PRIME_REVISION_3` / `LIGHT` / `BASIC` / `UNKNOWN`).
-| Returns        | A <<type_CalypsoCardProductType,`CalypsoCardProductType`>>.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_getRemainingPinAttempts]]
-===== Get Remaining PIN Attempts
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getRemainingPinAttempts() -> Int?`
-| Since          | 1.0
-| Description    | Returns the number of PIN presentation attempts still remaining before the PIN becomes blocked, or `null` when the PIN status has not been obtained from the card.
-| Returns        | An `Int` value, or `null` when the PIN status has not been obtained.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_TransactionManager_prepareCheckPinStatus,`TransactionManager.prepareCheckPinStatus`>> +
-                   <<op_TransactionManager_prepareVerifyPin,`TransactionManager.prepareVerifyPin`>>
-|===
-
-[[op_CalypsoCard_getSessionModification]]
-===== Get Session Modification
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getSessionModification() -> Byte`
-| Since          | 1.0
-| Description    | Returns the session modification byte, which -- depending on the card -- caps either the number of bytes modifiable or the number of write commands allowed within a secure session.
-| Returns        | A `Byte` value.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_getSoftwareIssuer]]
-===== Get Software Issuer
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getSoftwareIssuer() -> Byte`
-| Since          | 1.0
-| Description    | Returns the software issuer byte, identifying the issuer of the card's embedded software.
-| Returns        | A `Byte` value.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_getSoftwareRevision]]
-===== Get Software Revision
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getSoftwareRevision() -> Byte`
-| Since          | 1.0
-| Description    | Returns the software revision byte of the card's embedded software.
-| Returns        | A `Byte` value.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_getSoftwareVersion]]
-===== Get Software Version
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getSoftwareVersion() -> Byte`
-| Since          | 1.0
-| Description    | Returns the software version byte of the card's embedded software.
-| Returns        | A `Byte` value.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_getStartupInfoRawData]]
-===== Get Startup Info Raw Data
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getStartupInfoRawData() -> ByteArray`
-| Since          | 1.0
-| Description    | Returns the raw Calypso startup information block -- the sequence of bytes from which the individual startup fields (platform, application type and subtype, software issuer, version and revision, etc.) are derived.
-| Returns        | A non-empty `ByteArray`.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_getSvBalance]]
-===== Get SV Balance
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getSvBalance() -> Int?`
-| Since          | 1.0
-| Description    | Returns the current Stored Value (SV) balance held by the card, expressed in its monetary unit, or `null` when no *SV Get* command has provided it.
-| Returns        | An `Int` value, or `null` when the balance has not been obtained.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_SecureSymmetricCryptoTransactionManager_prepareSvGet,`SecureSymmetricCryptoTransactionManager.prepareSvGet`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvDebit,`SecureSymmetricCryptoTransactionManager.prepareSvDebit`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvReload,`SecureSymmetricCryptoTransactionManager.prepareSvReload`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvUndebit,`SecureSymmetricCryptoTransactionManager.prepareSvUndebit`>>
-|===
-
-[[op_CalypsoCard_getSvLoadLogRecord]]
-===== Get SV Load Log Record
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getSvLoadLogRecord() -> SvLoadLogRecord?`
-| Since          | 1.0
-| Description    | Last SV load log record; `null` if not available. Each call returns a snapshot decoded from the value returned by `getSvLoadLogRecordRawData` at the time of the call.
-| Returns        | A <<type_SvLoadLogRecord,`SvLoadLogRecord`>>, or `null` if not available.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_CalypsoCard_getSvLoadLogRecordRawData,`getSvLoadLogRecordRawData`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvGet,`SecureSymmetricCryptoTransactionManager.prepareSvGet`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvDebit,`SecureSymmetricCryptoTransactionManager.prepareSvDebit`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvReload,`SecureSymmetricCryptoTransactionManager.prepareSvReload`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareSvUndebit,`SecureSymmetricCryptoTransactionManager.prepareSvUndebit`>>
-|===
-
-[[op_CalypsoCard_getSvLoadLogRecordRawData]]
-===== Get SV Load Log Record Raw Data
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getSvLoadLogRecordRawData() -> ByteArray?`
-| Since          | 3.0
-| Description    | Returns the raw bytes of the last SV load log record; `null` if not available. The <<type_SvLoadLogRecord,`SvLoadLogRecord`>> returned by `getSvLoadLogRecord` at the same time is the decoding of this value; both are `null` together.
-| Returns        | The non-empty raw bytes of the record, or `null` if not available.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_CalypsoCard_getSvLoadLogRecord,`getSvLoadLogRecord`>>
-|===
-
-[[op_CalypsoCard_getTraceabilityInformation]]
-===== Get Traceability Information
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getTraceabilityInformation() -> ByteArray`
-| Since          | 1.1
-| Description    | Traceability information (software issuer ID and discretionary data); empty if not available.
-| Returns        | A `ByteArray`; empty if not available.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_CalypsoCardSelectionExtension_prepareGetData,`CalypsoCardSelectionExtension.prepareGetData`>> +
-                   <<op_TransactionManager_prepareGetData,`TransactionManager.prepareGetData`>>
-|===
-
-[[op_CalypsoCard_getTransactionCounter]]
-===== Get Transaction Counter
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getTransactionCounter() -> Int?`
-| Since          | 1.2
-| Description
-a| Transaction counter reported by the card at the last *Open Secure Session*, whether that opening was performed
-by a session opening operation or by the pre-opening prepared during the card selection. The card returns it
-*after* that opening has consumed it, so the value is the one the card holds once the session is open, and not the
-one it held before. At least one of the two openings MUST have taken place for a value to be available. No
-dedicated command is issued to obtain it.
-
-A ticketing network typically watches this value to *anticipate the renewal* of a medium whose counter is running
-out, the card refusing the operations that consume the counter once it reaches zero.
-
-*Note:* operations that consume the counter without returning it -- a key or PIN decryption, a Stored Value
-operation performed outside a secure session -- decrement it without this value following. The value exposed here
-is therefore an *upper bound* of the counter actually held by the card. See
-<<sec_transaction_counter,Transaction counter>>.
-| Returns        | An `Int` value, or `null` when no secure session opening or pre-opening has been performed.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_CalypsoCardSelectionExtension_preparePreOpenSecureSession,`CalypsoCardSelectionExtension.preparePreOpenSecureSession`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareOpenSecureSession,`SecureSymmetricCryptoTransactionManager.prepareOpenSecureSession`>>
-|===
-
-[[op_CalypsoCard_isDfInvalidated]]
-===== Is DF Invalidated
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `isDfInvalidated() -> Boolean`
-| Since          | 1.0
-| Description
-| Tells whether the current DF is invalidated. The invalidation status is determined either from the response to
-  the *Select Application* command or from the response to a *Select File* (DF) command.
-
-  For a `PRIME_REVISION_3` card, a `6283h` status word is returned in response to the *Select Application* command
-  when the corresponding DF is invalidated. For older Calypso cards, it may be necessary to execute a *Select
-  File* command in order to determine the invalidation status.
-| Returns        | `true` if the current DF has been invalidated, `false` otherwise.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_isDfRatified]]
-===== Is DF Ratified
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `isDfRatified() -> Boolean?`
-| Since          | 1.0
-| Description    | Tells whether the last session has been ratified, or `null` when no secure session opening has provided the ratification state.
-| Returns        | A `Boolean` value, or `null` when the ratification state has not been obtained.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_CalypsoCardSelectionExtension_preparePreOpenSecureSession,`CalypsoCardSelectionExtension.preparePreOpenSecureSession`>> +
-                   <<op_SecureSymmetricCryptoTransactionManager_prepareOpenSecureSession,`SecureSymmetricCryptoTransactionManager.prepareOpenSecureSession`>>
-|===
-
-[[op_CalypsoCard_isExtendedModeAvailable]]
-===== Is Extended Mode Available
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `isExtendedModeAvailable() -> Boolean`
-| Since          | 1.0
-| Description
-| Indicates whether the Extended Mode is supported. This indication is initially interpreted from the *Application
-  Type* byte, but MAY be updated once the secure session is opened: depending on the type of key used, the
-  extended mode functionalities may not be available (for example with a non-AES key).
-| Returns        | A `Boolean` value.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_isHce]]
-===== Is HCE
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `isHce() -> Boolean`
-| Since          | 1.0
-| Description    | Indicates whether the card is a Calypso HCE.
-| Returns        | A `Boolean` value.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_isHceTokenValid]]
-===== Is HCE Token Valid
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `isHceTokenValid() -> Boolean?`
-| Since          | 3.0
-| Description    | Indicates whether the token of this *Calypso HCE* application is still valid, by comparison with the time returned by the registered <<type_HceTimeProvider,`HceTimeProvider`>>, or `null` when no evaluation took place. See <<sec_hce_validity,HCE token validity>>.
-| Returns        | A `Boolean` value, or `null` when the application is not HCE, when its SN Header is not significant, or when no time provider was registered.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_isPinBlocked]]
-===== Is PIN Blocked
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `isPinBlocked() -> Boolean?`
-| Since          | 1.0
-| Description    | Indicates whether the PIN is blocked, or `null` when the PIN status has not been obtained from the card.
-| Returns        | A `Boolean` value, or `null` when the PIN status has not been obtained.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_TransactionManager_prepareCheckPinStatus,`TransactionManager.prepareCheckPinStatus`>> +
-                   <<op_TransactionManager_prepareVerifyPin,`TransactionManager.prepareVerifyPin`>>
-|===
-
-[[op_CalypsoCard_isPinFeatureSupported]]
-===== Is PIN Feature Supported
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `isPinFeatureSupported() -> Boolean`
-| Since          | 1.0
-| Description    | Indicates whether the Calypso PIN feature is available. This indication is interpreted from the *Application Type* byte.
-| Returns        | `true` if the card has the PIN feature, `false` otherwise.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_isPkiModeSupported]]
-===== Is PKI Mode Supported
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `isPkiModeSupported() -> Boolean`
-| Since          | 1.0
-| Description
-| Indicates whether Public Key Authentication is supported. This indication is interpreted from the *Application
-  Type* byte.
-| Returns        | A `Boolean` value.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_isRatificationOnDeselectSupported]]
-===== Is Ratification On Deselect Supported
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `isRatificationOnDeselectSupported() -> Boolean`
-| Since          | 1.0
-| Description
-| Indicates whether ratification happens on deselect (ratification command not required). This indication is
-  interpreted from the *Application Type* byte.
-| Returns        | A `Boolean` value.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_isRevoked]]
-===== Is Revoked
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `isRevoked() -> Boolean?`
-| Since          | 3.0
-| Description    | Indicates whether this card has been withdrawn from service by its issuer, as reported by the registered <<type_CardRevocationStatusProvider,`CardRevocationStatusProvider`>>, or `null` when no provider was registered and the status could therefore not be verified. Not to be confused with <<op_CalypsoCard_isDfInvalidated,`isDfInvalidated`>>, which reports an invalidation carried by the card itself. See <<sec_card_revocation,Card revocation>>.
-| Returns        | A `Boolean` value, or `null` when no revocation status provider was registered.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_CalypsoCard_isSvFeatureSupported]]
-===== Is SV Feature Supported
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `isSvFeatureSupported() -> Boolean`
-| Since          | 1.0
-| Description    | Indicates whether the SV feature is available. This indication is interpreted from the *Application Type* byte.
-| Returns        | `true` if the card has the Stored Value feature, `false` otherwise.
-| Pre-conditions | None.
 | Errors         | None.
 |===
 
@@ -2037,7 +1750,7 @@ Cryptographic operations rely on the supplied `securitySettings`.
 | Description
 | Creates a <<type_SecurePkiModeTransactionManager,`SecurePkiModeTransactionManager`>> that runs a secure session
 in *PKI mode*, using asymmetric-key (PKI) cryptography. PKI mode is available only if the card declares support for
-it (`CalypsoCard.isPkiModeSupported() == true`). For symmetric-key sessions, use
+it (`CalypsoCard.isPkiModeSupported == true`). For symmetric-key sessions, use
 <<op_CalypsoCardApiFactory_createSecureRegularModeTransactionManager,`createSecureRegularModeTransactionManager`>>
 or <<op_CalypsoCardApiFactory_createSecureExtendedModeTransactionManager,`createSecureExtendedModeTransactionManager`>>
 instead. Cryptographic operations rely on the supplied `securitySettings`.
@@ -2047,7 +1760,7 @@ instead. Cryptographic operations rely on the supplied `securitySettings`.
 `securitySettings` (<<type_AsymmetricCryptoSecuritySettings,`AsymmetricCryptoSecuritySettings`>>) -- the security settings to be used.
 | Returns        | A <<type_SecurePkiModeTransactionManager,`SecurePkiModeTransactionManager`>>.
 | Pre-conditions | *Argument* -- every parameter is non-`null`. +
-  *State* -- the card supports PKI mode (`isPkiModeSupported() == true`).
+  *State* -- the card supports PKI mode (`isPkiModeSupported == true`).
 | Errors         | None.
 |===
 
@@ -2552,7 +2265,7 @@ in the crypto module.
 | Schedules an *Invalidate* command, which marks the card application as invalidated, blocking further use until
   it is rehabilitated. This command is usually executed within a secure session with the `DEBIT` key, depending on
   the access rights granted to it in the file structure of the card. The resulting DF status is available in the
-  <<type_CalypsoCard,`CalypsoCard`>> via <<op_CalypsoCard_isDfInvalidated,`isDfInvalidated`>>.
+  <<type_CalypsoCard,`CalypsoCard`>> via <<prop_CalypsoCard_isDfInvalidated,`isDfInvalidated`>>.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *State* -- the card is not already invalidated.
 | Errors         | <<type_SessionBufferOverflow,`SessionBufferOverflow`>> -- if the command would overflow the modifications buffer and the multiple-session mode is not allowed.
@@ -2596,7 +2309,7 @@ in the crypto module.
 | Schedules a *Rehabilitate* command, which clears the card application's invalidation status, making it usable
   again. This command is usually executed within a secure session with the `PERSONALIZATION` key, depending on the
   access rights granted to it in the file structure of the card. The resulting DF status is available in the
-  <<type_CalypsoCard,`CalypsoCard`>> via <<op_CalypsoCard_isDfInvalidated,`isDfInvalidated`>>.
+  <<type_CalypsoCard,`CalypsoCard`>> via <<prop_CalypsoCard_isDfInvalidated,`isDfInvalidated`>>.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *State* -- the card is invalidated.
 | Errors         | <<type_SessionBufferOverflow,`SessionBufferOverflow`>> -- if the command would overflow the modifications buffer and the multiple-session mode is not allowed.
@@ -2728,25 +2441,21 @@ in the crypto module.
 | Purpose    | Common operations for every secure (cryptographically-backed) transaction manager.
 |===
 
-[[op_SecureTransactionManager_getCryptoExtension]]
-===== Get Crypto Extension
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
+[cols="^.^1,^.^1,^.^1,.^5", options="header"]
 |===
-| Signature      | `getCryptoExtension() -> CardTransactionCryptoExtension`
-| Since          | 2.0
-| Description
-| Returns the <<type_CardTransactionCryptoExtension,`CardTransactionCryptoExtension`>> instance created for this
-  card transaction by the crypto module factory attached to the security settings. Successive calls return the same
-  instance. The caller converts the returned instance to the concrete extension type defined by the crypto module in
-  use.
+| Name | Type | Since | Description
 
-  Commands prepared through the crypto extension are queued together with the card commands, in call order, and are
-  processed by the same `processCommands()`. This allows card and crypto commands to be interleaved within a single
-  card transaction.
-| Returns        | The crypto extension of this card transaction.
-| Pre-conditions | None.
-| Errors         | None.
+| [[prop_SecureTransactionManager_cryptoExtension]] `cryptoExtension`
+| `CardTransactionCryptoExtension`
+| 3.0
+a| The <<type_CardTransactionCryptoExtension,`CardTransactionCryptoExtension`>> instance created for this
+card transaction by the crypto module factory attached to the security settings. Successive reads return
+the same instance. The caller converts it to the concrete extension type defined by the crypto module in
+use.
+
+Commands prepared through the crypto extension are queued together with the card commands, in call order,
+and are processed by the same `processCommands()`. This allows card and crypto commands to be interleaved
+within a single card transaction.
 |===
 
 [[op_SecureTransactionManager_prepareCancelSecureSession]]
@@ -2802,7 +2511,7 @@ mode.
 | Allows a secure session to be opened with a *Calypso HCE* application whose token has expired or whose
   validity could not be evaluated. Without this authorisation, preparing such a session opening violates a
   pre-condition of the operation. The verdict remains exposed by
-  <<op_CalypsoCard_isHceTokenValid,`CalypsoCard.isHceTokenValid`>> in every case. See
+  <<prop_CalypsoCard_isHceTokenValid,`CalypsoCard.isHceTokenValid`>> in every case. See
   <<sec_hce_validity,HCE token validity>>.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | None.
@@ -2861,7 +2570,7 @@ mode.
   verified because no <<type_CardRevocationStatusProvider,`CardRevocationStatusProvider`>> was registered. Without
   this authorisation,
   preparing such a session opening violates a pre-condition of the operation. The verdict remains exposed by
-  <<op_CalypsoCard_isRevoked,`CalypsoCard.isRevoked`>> in every case. See
+  <<prop_CalypsoCard_isRevoked,`CalypsoCard.isRevoked`>> in every case. See
   <<sec_card_revocation,Card revocation>>.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | None.
@@ -3058,7 +2767,7 @@ When enabled, a ratification command is added after the closing command in conta
 secure session *ratified* only once it has processed that command: if the card is removed beforehand, the session
 stays unratified in the card, which thus keeps the proof that the terminal may not have been informed of the
 outcome. On cards where ratification happens on deselect, no ratification command is required (see
-<<op_CalypsoCard_isRatificationOnDeselectSupported,`CalypsoCard.isRatificationOnDeselectSupported`>>).
+<<prop_CalypsoCard_isRatificationOnDeselectSupported,`CalypsoCard.isRatificationOnDeselectSupported`>>).
 
 Whether to enable the mechanism depends on which terminal resumes an interrupted transaction:
 
@@ -3072,7 +2781,7 @@ an unratified session can no longer be handled as the resumption of an interrupt
 | Returns        | The current instance (`Self`).
 | Pre-conditions | None.
 | Errors         | None.
-| See also       | <<op_SecureTransactionManager_prepareCloseSecureSession,`SecureTransactionManager.prepareCloseSecureSession`>>, <<op_CalypsoCard_isRatificationOnDeselectSupported,`CalypsoCard.isRatificationOnDeselectSupported`>>
+| See also       | <<op_SecureTransactionManager_prepareCloseSecureSession,`SecureTransactionManager.prepareCloseSecureSession`>>, <<prop_CalypsoCard_isRatificationOnDeselectSupported,`CalypsoCard.isRatificationOnDeselectSupported`>>
 |===
 
 [[op_SymmetricCryptoSecuritySettings_enableSvLoadAndDebitLog]]
@@ -3173,36 +2882,25 @@ Multi-channel operations (`processCommandsAndCloseChannel`, `closeChannel`) are 
 
 NOTE: Every write operation MAY raise <<type_SessionBufferOverflow,`SessionBufferOverflow`>> if the command would overflow the modification buffer and the multiple-session mode is not allowed.
 
-[[op_TransactionManager_getExchangedApdus]]
-===== Get Exchanged APDUs
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
+[cols="^.^1,^.^1,^.^1,.^5", options="header"]
 |===
-| Signature      | `getExchangedApdus() -> List<ByteArray>`
-| Since          | 1.2
-| Description
-a| Returns the APDU commands and responses exchanged with the card and with the crypto module since the beginning of
-the transaction, in chronological order. Intended for logging and diagnosis; the content is not interpreted by the
-API.
+| Name | Type | Since | Description
 
-NOTE: The name `getTransactionAuditData`, used up to version 2.3, is reserved for a future operation returning
-genuine transaction audit data.
-| Returns        | A `List<ByteArray>`; empty if no exchange has taken place.
-| Pre-conditions | None.
-| Errors         | None.
-|===
+| [[prop_TransactionManager_secureSessionState]] `secureSessionState`
+| `SecureSessionState`
+| 3.0
+| State of the secure session at the moment of the read, as a
+  <<type_SecureSessionState,`SecureSessionState`>>; `NO_SESSION` if no secure session is open.
 
-[[op_TransactionManager_getSecureSessionState]]
-===== Get Secure Session State
+| [[prop_TransactionManager_exchangedApdus]] `exchangedApdus`
+| `List<ByteArray>`
+| 3.0
+a| APDU commands and responses exchanged with the card and with the crypto module since the beginning of the
+transaction, in chronological order: an empty `List` if no exchange has taken place. Intended for logging
+and diagnosis; the content is not interpreted by the API.
 
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getSecureSessionState() -> SecureSessionState`
-| Since          | 3.0
-| Description    | Returns the state of the secure session at the moment of the call.
-| Returns        | A <<type_SecureSessionState,`SecureSessionState`>> value; `NO_SESSION` if no secure session is open.
-| Pre-conditions | None.
-| Errors         | None.
+NOTE: The name `getTransactionAuditData`, used up to version 2.3, is reserved for a future operation
+returning genuine transaction audit data.
 |===
 
 [[op_TransactionManager_prepareAppendRecord]]
@@ -3243,8 +2941,8 @@ genuine transaction audit data.
 | Adds a *Change PIN* command. It MUST be performed outside a secure session. If transmitted plain, the command
   MUST be preceded by a successful *Verify PIN*. Once processed, the PIN status is available in the
   <<type_CalypsoCard,`CalypsoCard`>> through
-  <<op_CalypsoCard_getRemainingPinAttempts,`getRemainingPinAttempts`>> and
-  <<op_CalypsoCard_isPinBlocked,`isPinBlocked`>>.
+  <<prop_CalypsoCard_remainingPinAttempts,`remainingPinAttempts`>> and
+  <<prop_CalypsoCard_isPinBlocked,`isPinBlocked`>>.
 | Parameters     | `newPin` -- the new PIN code value (4-byte long `ByteArray`).
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *Argument* -- every parameter is non-`null`. +
@@ -3264,8 +2962,8 @@ genuine transaction audit data.
 | Description
 | Adds a *Verify PIN* command without PIN presentation, in order to read the attempt counter. Once processed, the
   PIN status is available in the <<type_CalypsoCard,`CalypsoCard`>> through
-  <<op_CalypsoCard_getRemainingPinAttempts,`getRemainingPinAttempts`>> and
-  <<op_CalypsoCard_isPinBlocked,`isPinBlocked`>>.
+  <<prop_CalypsoCard_remainingPinAttempts,`remainingPinAttempts`>> and
+  <<prop_CalypsoCard_isPinBlocked,`isPinBlocked`>>.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *Capability* -- the PIN feature is available for this card.
 | Errors         | None.
@@ -3363,7 +3061,7 @@ genuine transaction audit data.
 
   Once processed, the data is available in the <<type_CalypsoCard,`CalypsoCard`>> through
   <<type_ElementaryFile,`ElementaryFile.header`>> or
-  <<op_CalypsoCard_getDirectoryHeader,`getDirectoryHeader`>>, depending on the supplied tag.
+  <<prop_CalypsoCard_directoryHeader,`directoryHeader`>>, depending on the supplied tag.
 | Parameters     | `tag` (<<type_GetDataTag,`GetDataTag`>>) -- the data type to retrieve.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *Argument* -- every parameter is non-`null`. +
@@ -3447,8 +3145,8 @@ a| Adds one or more *Put Data* commands. The secure session requirement depends 
 * `CARD_KEY_PAIR`, `CARD_CERTIFICATE` and `CA_CERTIFICATE`: the command MUST be prepared *outside* a secure
 session;
 * `APPLICATION_AID` and `STORED_VALUE_LINK`: the command MUST be prepared *within* a secure session opened in
-symmetric crypto mode, that is while <<op_TransactionManager_getSecureSessionState,`getSecureSessionState()`>>
-returns one of the `SYMMETRIC_*` values. The card additionally requires the session to be opened with the
+symmetric crypto mode, that is while <<prop_TransactionManager_secureSessionState,`secureSessionState`>>
+reads one of the `SYMMETRIC_*` values. The card additionally requires the session to be opened with the
 `PERSONALIZATION` write access level (issuer key); otherwise it rejects the command and the following
 `processCommands()` fails.
 
@@ -3778,8 +3476,8 @@ Stored Value application to link (5 to 16 bytes) or an empty `ByteArray` for `ST
 
   Once processed, the data is available in the <<type_CalypsoCard,`CalypsoCard`>> in raw format through its
   dedicated file and data management operations, or as dedicated objects through
-  <<op_CalypsoCard_getSvLoadLogRecord,`getSvLoadLogRecord`>> and
-  <<op_CalypsoCard_getAllSvDebitLogRecords,`getAllSvDebitLogRecords`>>.
+  <<prop_CalypsoCard_svLoadLogRecord,`svLoadLogRecord`>> and
+  <<prop_CalypsoCard_allSvDebitLogRecords,`allSvDebitLogRecords`>>.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *Capability* -- the SV feature is available for this card.
 | Errors         | None.
@@ -3858,8 +3556,8 @@ Stored Value application to link (5 to 16 bytes) or an empty `ByteArray` for `ST
   <<type_SymmetricCryptoSecuritySettings,`SymmetricCryptoSecuritySettings`>>.
 
   Once processed, the PIN status is available in the <<type_CalypsoCard,`CalypsoCard`>> through
-  <<op_CalypsoCard_getRemainingPinAttempts,`getRemainingPinAttempts`>> and
-  <<op_CalypsoCard_isPinBlocked,`isPinBlocked`>>.
+  <<prop_CalypsoCard_remainingPinAttempts,`remainingPinAttempts`>> and
+  <<prop_CalypsoCard_isPinBlocked,`isPinBlocked`>>.
 | Parameters     | `pin` -- the PIN code value (4-byte long `ByteArray`).
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *Argument* -- every parameter is non-`null`. +
@@ -4018,8 +3716,8 @@ Stored Value application to link (5 to 16 bytes) or an empty `ByteArray` for `ST
   belongs to the provider, which is the only component holding the operational context -- the age of its cache, the
   policy of the operator, the nature of the site. A provider that cannot consult its list SHOULD answer
   conservatively, keeping in mind that the answer it gives is the one the ticketing layer will read through
-  <<op_CalypsoCard_isRevoked,`CalypsoCard.isRevoked`>>.
-| Parameters     | `applicationSerialNumber` -- the complete 8-byte application serial number of the card, as exposed by <<op_CalypsoCard_getApplicationSerialNumber,`CalypsoCard.getApplicationSerialNumber`>>.
+  <<prop_CalypsoCard_isRevoked,`CalypsoCard.isRevoked`>>.
+| Parameters     | `applicationSerialNumber` -- the complete 8-byte application serial number of the card, as exposed by <<prop_CalypsoCard_applicationSerialNumber,`CalypsoCard.applicationSerialNumber`>>.
 | Returns        | `true` if the card is revoked, `false` otherwise.
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
 | Errors         | None.
@@ -4070,7 +3768,7 @@ SN Header is equal to `1`:
   `14 610 × 86 400 = 1 262 304 000`;
 * 11:30 adds `41 400` seconds, so this operation returns `1 262 345 400`;
 * the SN Header adds `1 × 43 200 = 43 200` seconds to the start of the same day, so
-  <<op_CalypsoCard_getHceTokenExpiryLocalEpochSeconds,`CalypsoCard.getHceTokenExpiryLocalEpochSeconds`>>
+  <<prop_CalypsoCard_hceTokenExpiryLocalEpochSeconds,`CalypsoCard.hceTokenExpiryLocalEpochSeconds`>>
   returns `1 262 347 200`, that is noon local time;
 * `1 262 345 400` precedes `1 262 347 200`: the token is still valid, for thirty more minutes.
 
@@ -4216,12 +3914,12 @@ Their concrete content is exposed through the <<ref_cna_tcca,CNA-TCCA-API>> exte
 | Kind       | Enumeration
 | Namespace  | `calypso.card.transaction`
 | Since      | 3.0
-| Purpose    | State of the secure session, returned by <<op_TransactionManager_getSecureSessionState,`TransactionManager.getSecureSessionState`>>.
+| Purpose    | State of the secure session, read from <<prop_TransactionManager_secureSessionState,`TransactionManager.secureSessionState`>>.
 |===
 
-The value reflects the state of the secure session at the moment of the call; a new call to
-<<op_TransactionManager_getSecureSessionState,`getSecureSessionState`>> is required to observe later changes. A
-secure session is open if and only if the value differs from `NO_SESSION`.
+The value reflects the state of the secure session at the moment of the read; the property has to be read
+again to observe later changes. A secure session is open if and only if the value differs from
+`NO_SESSION`.
 
 NOTE: The values reflect the *cryptographic nature* of the session and not the *application mode*
 (Regular / Extended).

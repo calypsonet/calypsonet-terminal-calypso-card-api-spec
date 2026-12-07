@@ -143,61 +143,61 @@ package "card" as card {
         +preparePreOpenSecureSession(writeAccessLevel: WriteAccessLevel) → Self
     }
     interface "«<back:yellow>IsoSmartCard</back>»\nCalypsoCard" as CalypsoCard {
-        +getProductType() → <color:blue>CalypsoCardProductType
+        +<color:blue>val productType: CalypsoCardProductType
 
-        +isHce() → Boolean
-        +<color:blue>isHceTokenValid() → Boolean?
-        +<color:blue>getHceTokenExpiryLocalEpochSeconds() → Long?
+        +<color:blue>val isHce: Boolean
+        +<color:blue>val isHceTokenValid: Boolean?
+        +<color:blue>val hceTokenExpiryLocalEpochSeconds: Long?
 
-        +isDfInvalidated() → Boolean
-        +<color:blue>isRevoked() → Boolean?
+        +<color:blue>val isDfInvalidated: Boolean
+        +<color:blue>val isRevoked: Boolean?
 
-        +getDfName() → ByteArray
-        +getApplicationSerialNumber() → ByteArray
+        +<color:blue>val dfName: ByteArray
+        +<color:blue>val applicationSerialNumber: ByteArray
 
-        +getStartupInfoRawData() → ByteArray
-        +getPlatform() → Byte
-        +getApplicationType() → Byte
-        +getApplicationSubtype() → Byte
-        +getSoftwareIssuer() → Byte
-        +getSoftwareVersion() → Byte
-        +getSoftwareRevision() → Byte
-        +getSessionModification() → Byte
+        +<color:blue>val startupInfoRawData: ByteArray
+        +<color:blue>val platform: Byte
+        +<color:blue>val applicationType: Byte
+        +<color:blue>val applicationSubtype: Byte
+        +<color:blue>val softwareIssuer: Byte
+        +<color:blue>val softwareVersion: Byte
+        +<color:blue>val softwareRevision: Byte
+        +<color:blue>val sessionModification: Byte
 
-        +getTraceabilityInformation() → ByteArray
+        +<color:blue>val traceabilityInformation: ByteArray
 
-        +getCardPublicKey() → ByteArray
-        +getCardCertificate() → ByteArray
-        +getCaCertificate() → ByteArray
+        +<color:blue>val cardPublicKey: ByteArray
+        +<color:blue>val cardCertificate: ByteArray
+        +<color:blue>val caCertificate: ByteArray
 
-        +getDirectoryHeader() → DirectoryHeader?
+        +<color:blue>val directoryHeader: DirectoryHeader?
         +<color:blue>fileBySfi(sfi: Byte) → ElementaryFile?
         +<color:blue>fileByLid(lid: Short) → ElementaryFile?
-        +getFiles() → Set<ElementaryFile>
-        +<color:blue><color:blue>counterValuesBySfi(sfi: Byte) → Map<Int, Int>?
-        +<color:blue><color:blue>counterValuesByLid(lid: Short) → Map<Int, Int>?
-        +<color:blue><color:blue>matchingRecordNumbers(commandId: Int) → List<Int>?
+        +<color:blue>val files: Set<ElementaryFile>
+        +<color:blue>counterValuesBySfi(sfi: Byte) → Map<Int, Int>?
+        +<color:blue>counterValuesByLid(lid: Short) → Map<Int, Int>?
+        +<color:blue>matchingRecordNumbers(commandId: Int) → List<Int>?
 
-        +<color:blue>isDfRatified() → Boolean?
-        +<color:blue>getTransactionCounter() → Int?
+        +<color:blue>val isDfRatified: Boolean?
+        +<color:blue>val transactionCounter: Int?
 
-        +isPkiModeSupported() → Boolean
-        +<color:blue>isExtendedModeAvailable() → Boolean
-        +isRatificationOnDeselectSupported() → Boolean
+        +<color:blue>val isPkiModeSupported: Boolean
+        +<color:blue>val isExtendedModeAvailable: Boolean
+        +<color:blue>val isRatificationOnDeselectSupported: Boolean
 
-        +<color:blue>isPinFeatureSupported() → Boolean
-        +<color:blue>isPinBlocked() → Boolean?
-        +<color:blue>getRemainingPinAttempts() → Int?
+        +<color:blue>val isPinFeatureSupported: Boolean
+        +<color:blue>val isPinBlocked: Boolean?
+        +<color:blue>val remainingPinAttempts: Int?
 
-        +<color:blue>isSvFeatureSupported() → Boolean
-        +<color:blue>getSvBalance() → Int?
-        +<color:blue>getLastSvTransactionNumber() → Int?
-        +getSvLoadLogRecord() → SvLoadLogRecord?
-        +<color:blue>getSvLoadLogRecordRawData() → ByteArray?
-        +<color:blue>getLastSvDebitLogRecord() → SvDebitLogRecord?
-        +<color:blue>getLastSvDebitLogRecordRawData() → ByteArray?
-        +<color:blue>getAllSvDebitLogRecords() → List<SvDebitLogRecord>
-        +<color:blue>getAllSvDebitLogRecordsRawData() → List<ByteArray>
+        +<color:blue>val isSvFeatureSupported: Boolean
+        +<color:blue>val svBalance: Int?
+        +<color:blue>val lastSvTransactionNumber: Int?
+        +<color:blue>val svLoadLogRecord: SvLoadLogRecord?
+        +<color:blue>val svLoadLogRecordRawData: ByteArray?
+        +<color:blue>val lastSvDebitLogRecord: SvDebitLogRecord?
+        +<color:blue>val lastSvDebitLogRecordRawData: ByteArray?
+        +<color:blue>val allSvDebitLogRecords: List<SvDebitLogRecord>
+        +<color:blue>val allSvDebitLogRecordsRawData: List<ByteArray>
     }
     class "DirectoryHeader" as DirectoryHeader <<data>> <<green>> {
         +val lid: Short
@@ -318,8 +318,8 @@ package "transaction" as transaction {
 
         +prepareGenerateAsymmetricKeyPair() → Self
 
-        +<color:blue>getSecureSessionState() → SecureSessionState
-        +<color:blue>getExchangedApdus() → List<ByteArray>
+        +<color:blue>val secureSessionState: SecureSessionState
+        +<color:blue>val exchangedApdus: List<ByteArray>
     }
     enum "<color:blue>SecureSessionState" as SecureSessionState <<green>> {
         +<color:blue>NO_SESSION
@@ -331,7 +331,7 @@ package "transaction" as transaction {
     interface "FreeTransactionManager" as FreeTransactionManager <<blue>> extends TransactionManager {
     }
     interface "SecureTransactionManager" as SecureTransactionManager extends TransactionManager {
-        +<color:blue>getCryptoExtension() → CardTransactionCryptoExtension
+        +<color:blue>val cryptoExtension: CardTransactionCryptoExtension
 
         +prepareCloseSecureSession() → Self
         +prepareCancelSecureSession() → Self
