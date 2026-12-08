@@ -101,7 +101,7 @@ include::assets/layout/_colophon.adoc[]
 [abstract]
 == Abstract
 
-This document is the official technical specification of the **{doc-name}** standardised
+This document is the official technical specification of the **{doc-name}** standardized
 by the **{organization}** (CNA).
 It defines, in a language-agnostic way (using a notation inspired by the Kotlin language), the interfaces,
 classes, enumerations, errors, structural relationships and behavioural requirements that any conforming
@@ -226,7 +226,7 @@ that the product or the application declares, while `...Available` states that t
 the present context.
 
 An accessor names what it gives, and never carries a `get` prefix: a parameterless one is a property, and a
-parameterised one is an operation whose name states what it returns. An operation that is not an accessor
+parameterized one is an operation whose name states what it returns. An operation that is not an accessor
 names its act.
 
 An SPI type of a public API carries no `Spi` suffix: its namespace and its name already state the role. The
@@ -337,7 +337,7 @@ Each operation defined in this document is described by a table of the form:
 |===
 | Signature      | The operation's signature.
 | Since          | The version of the API in which the operation was introduced.
-| Description    | A normative description of the operation's behaviour.
+| Description    | A normative description of the operation's behavior.
 | Parameters     | A description of each input parameter.
 | Returns        | A description of the returned value, if any.
 | Pre-conditions | The conditions the caller MUST satisfy before invoking the operation, each prefixed by its nature.
@@ -389,10 +389,10 @@ not restated for each operation:
 
 Unless explicitly stated otherwise, the stateful types defined by this specification are *not* thread-safe. A
 given instance MUST be accessed from a single thread at a time; concurrent use of the same instance without
-external synchronisation results in undefined behaviour. Distinct instances MAY be used concurrently.
+external synchronization results in undefined behavior. Distinct instances MAY be used concurrently.
 
-Handing an instance or a value to another thread MUST be synchronised in its own right, whether or not what is
-handed over is stateful: without that synchronisation, the second thread may observe only part of what the
+Handing an instance or a value to another thread MUST be synchronized in its own right, whether or not what is
+handed over is stateful: without that synchronization, the second thread may observe only part of what the
 first wrote. A value a *Data* type owns is no exception: that no party modifies it does not make its bytes
 visible to a thread that did not write them.
 
@@ -403,7 +403,7 @@ under the `Mutable` exception of *Value ownership*. They MUST then be used from 
 These rules bind the caller's threads. Where this specification states that an activity of the implementation
 runs on a thread of its own -- the monitoring job of an observable reader, which the *Terminal Reader API*
 defines and which may detect a card removal while card processing runs on another thread -- the implementation
-MUST synchronise what that activity touches. It MUST likewise synchronise any link it creates between two
+MUST synchronize what that activity touches. It MUST likewise synchronize any link it creates between two
 instances where this specification states none.
 
 === References and Resources
@@ -510,7 +510,7 @@ is backward-compatible per that API's evolution policy.
 | SFI    | Short File Identifier
 | SPI    | Service Provider Interface
 | SV     | Stored Value
-| UML    | Unified Modelling Language
+| UML    | Unified Modeling Language
 |===
 
 // =============================================================================
@@ -608,13 +608,13 @@ An implementation MUST NOT let a transaction pass for a protected one when the c
 When no measurement is available -- the reader neither enforces a declared bound nor reports an effective duration
 -- the implementation reports that condition by its own means instead of remaining silent.
 
-==== Behaviour on overrun
+==== Behavior on overrun
 
 When the effective duration of a bounded command exchange exceeds the applicable bound, the exchange MUST be
 reported as failed and the error propagated to the application as an `InvalidCardResponse`
 (<<ref_cna_tr,CNA-TR-API>>).
 
-* *A secure session is open.* The session MUST be cancelled automatically before the error is propagated, so that no
+* *A secure session is open.* The session MUST be canceled automatically before the error is propagated, so that no
   modification performed during the session is validated by the card.
 * *No secure session is open* (a Stored Value command executed outside a session). There is nothing to cancel: only
   the error is propagated, and the ticketing application decides what to do according to its own context (for example
@@ -660,10 +660,10 @@ concern, a revocation list a back-office one. They share the following rules.
 The application serial number of a *Calypso HCE* application is made of two fields: the two most significant bytes,
 the *SN Header*, carry the date and time of end of validity of the token, coded as the number of half-days
 elapsed since 1 January 2010 at 0:00 **local time**; the six remaining bytes are the SN Value, which identifies the
-application. The header is not significant when it is equal to `0`. An HCE application is recognised by the two
+application. The header is not significant when it is equal to `0`. An HCE application is recognized by the two
 most significant bits of the fourth byte of its serial number.
 
-What that validity materialises depends on the cryptographic nature of the transaction: in symmetric-key mode it is
+What that validity materializes depends on the cryptographic nature of the transaction: in symmetric-key mode it is
 the end of validity of the *debit key*; in PKI mode it is the expiry date of the key carried by the card
 certificate. This API names the token, which has a single validity window whatever the mode.
 
@@ -671,9 +671,9 @@ The reference being local, the terminal and the issuer of the token MUST share t
 resolution of the encoding is half a day, so a difference of time zone between them shifts the boundary of the
 validity window by the corresponding offset.
 
-Nothing in the card dialogue reveals an outdated header. In symmetric-key mode, the header takes part in the
+Nothing in the card dialog reveals an outdated header. In symmetric-key mode, the header takes part in the
 diversification of the keys, so a card whose validity window has passed still authenticates normally. In PKI mode,
-the expiry is attested by the card certificate and is not signalled by the card either. The verification therefore
+the expiry is attested by the card certificate and is not signaled by the card either. The verification therefore
 belongs to the terminal, and this specification splits it in three.
 
 *Decoding.* <<prop_CalypsoCard_hceTokenExpiryLocalEpochSeconds,`CalypsoCard.hceTokenExpiryLocalEpochSeconds`>> exposes the
@@ -1038,7 +1038,7 @@ include::uml/class-diagram.puml[Terminal Calypso Card API class diagram]
 | `Boolean`
 | `false`
 | 1.1
-| When true, the data is analysed at `offset`, then repeatedly at each following offset until the end of the
+| When true, the data is analyzed at `offset`, then repeatedly at each following offset until the end of the
   record.
 
 | `mask`
@@ -2204,7 +2204,7 @@ The mechanism is *ineffective* if:
 | Since          | 2.0
 | Description
 | Requests to mutually authenticate the card and the terminal *before* the secure session is closed. The use of
-this feature penalises the execution time of the secure session and SHOULD be used only when needed (e.g. before
+this feature penalizes the execution time of the secure session and SHOULD be used only when needed (e.g. before
 sending sensitive commands).
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *State* -- a secure session is open. +
@@ -2236,7 +2236,7 @@ sending sensitive commands).
 | Since          | 2.1
 | Description
 | Schedules an *Open Secure Session* command in PKI mode. If the next prepared command is a *Read One Record* or
-*Read One Or More Counters*, it will be merged with the session opening for optimisation.
+*Read One Or More Counters*, it will be merged with the session opening for optimization.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *State* -- no secure session is already open. +
   *State* -- the card is not a *Calypso HCE* application whose token has expired or could not be verified, unless <<op_SecuritySettings_authorizeExpiredHceToken,`SecuritySettings.authorizeExpiredHceToken`>> has been called. +
@@ -2329,11 +2329,11 @@ in the crypto module.
 | Since          | 2.0
 | Description
 | Schedules an *Open Secure Session* command. The secure session is opened with the supplied
-  <<type_WriteAccessLevel,`WriteAccessLevel`>>, depending on whether the transaction profile is personalisation,
+  <<type_WriteAccessLevel,`WriteAccessLevel`>>, depending on whether the transaction profile is personalization,
   reload or debit.
 
   If the next prepared command is a *Read One Record* or *Read One Or More Counters*, it is merged with the
-  session opening for optimisation, unless the pre-open mode is active or the read-merge optimisation has been
+  session opening for optimization, unless the pre-open mode is active or the read-merge optimization has been
   disabled. This mechanism may in some cases be incompatible with the security constraints; it can then be
   disabled via
   <<op_SymmetricCryptoSecuritySettings_disableReadOnSessionOpening,`SymmetricCryptoSecuritySettings.disableReadOnSessionOpening`>>.
@@ -2533,7 +2533,7 @@ via <<type_SymmetricCryptoSecuritySettings,`SymmetricCryptoSecuritySettings.enab
 this case, a ratification command MUST be added after the *Close Secure Session* command when in contactless
 mode.
 | Returns        | The current instance (`Self`).
-| Pre-conditions | *State* -- a secure session is open or its opening is prepared, and neither a closing nor a cancelling is already prepared.
+| Pre-conditions | *State* -- a secure session is open or its opening is prepared, and neither a closing nor a canceling is already prepared.
 | Errors         | None.
 |===
 
@@ -2558,7 +2558,7 @@ mode.
 | Since          | 3.0
 | Description
 | Allows a secure session to be opened with a *Calypso HCE* application whose token has expired or whose
-  validity could not be evaluated. Without this authorisation, preparing such a session opening violates a
+  validity could not be evaluated. Without this authorization, preparing such a session opening violates a
   pre-condition of the operation. The verdict remains exposed by
   <<prop_CalypsoCard_isHceTokenValid,`CalypsoCard.isHceTokenValid`>> in every case. See
   <<sec_hce_validity,HCE token validity>>.
@@ -2617,7 +2617,7 @@ mode.
 | Description
 | Allows a secure session to be opened with a card that is revoked, or whose revocation status could not be
   verified because no <<type_CardRevocationStatusProvider,`CardRevocationStatusProvider`>> was registered. Without
-  this authorisation,
+  this authorization,
   preparing such a session opening violates a pre-condition of the operation. The verdict remains exposed by
   <<prop_CalypsoCard_isRevoked,`CalypsoCard.isRevoked`>> in every case. See
   <<sec_card_revocation,Card revocation>>.
@@ -2650,7 +2650,7 @@ mode.
 `{nbsp}{nbsp}{nbsp}{nbsp}kvc: Byte` +
 `) -> Self`
 | Since          | 2.0
-| Description    | Adds an authorised session key. Default: every key accepted; once at least one key is added, only listed keys are accepted.
+| Description    | Adds an authorized session key. Default: every key accepted; once at least one key is added, only listed keys are accepted.
 | Parameters
 | `kif` -- the KIF value. +
   `kvc` -- the KVC value.
@@ -2670,7 +2670,7 @@ mode.
 `{nbsp}{nbsp}{nbsp}{nbsp}kvc: Byte` +
 `) -> Self`
 | Since          | 2.0
-| Description    | Adds an authorised Stored Value (SV) key, identified by its KIF/KVC. Default: every SV key accepted; once at least one key is added, only listed keys are accepted.
+| Description    | Adds an authorized Stored Value (SV) key, identified by its KIF/KVC. Default: every SV key accepted; once at least one key is added, only listed keys are accepted.
 | Parameters
 | `kif` -- the KIF value. +
   `kvc` -- the KVC value.
@@ -2763,7 +2763,7 @@ mode.
 | Since          | 2.0
 | Description
 | Disables the automatic merging of *Open Secure Session* with a possible *Read Record* command. By default, the
-  optimisation is performed; it may however be incompatible with the security requirements in some cases.
+  optimization is performed; it may however be incompatible with the security requirements in some cases.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | None.
 | Errors         | None.
@@ -2810,7 +2810,7 @@ and remains the only SV command of the session it is executed in.
 | Since          | 2.0
 | Description
 a| Enables the ratification mechanism, which handles an early card removal preventing the terminal from receiving
-the acknowledgement of the *Close Secure Session* command. Default: disabled.
+the acknowledgment of the *Close Secure Session* command. Default: disabled.
 
 When enabled, a ratification command is added after the closing command in contactless mode. The card considers the
 secure session *ratified* only once it has processed that command: if the card is removed beforehand, the session
@@ -2857,8 +2857,8 @@ an unratified session can no longer be handled as the resumption of an interrupt
 | Prepares the crypto module for the next transaction by anticipating the security context configuration.
 
   This feature is only useful when the currently allocated cryptographic module will be used for the next
-  transaction. It is particularly relevant to optimise the transaction time in a ticketing context of user card
-  validation. For the optimisation to be effective, this operation MUST be called at the very end of the current
+  transaction. It is particularly relevant to optimize the transaction time in a ticketing context of user card
+  validation. For the optimization to be effective, this operation MUST be called at the very end of the current
   transaction, that is, *after* the user has been notified of the access right (e.g. after opening the gate).
 | Pre-conditions | None.
 | Errors
@@ -2920,7 +2920,7 @@ an unratified session can no longer be handled as the resumption of an interrupt
 |===
 
 `TransactionManager` defines the full *prepare* command surface (file selection, reads, writes, counters, PIN, asymmetric key-pair generation).
-The preparation step makes it possible to group commands together in order to minimise network data exchanges,
+The preparation step makes it possible to group commands together in order to minimize network data exchanges,
 which is especially useful in a distributed architecture.
 The bound `CalypsoCard` is updated after each successful APDU exchange, and parameter ranges are validated as documented in <<type_CalypsoCardSelectionExtension>>.
 
@@ -3033,7 +3033,7 @@ returning genuine transaction audit data.
 | Description
 | Adds a *Decrease* command, which subtracts the supplied value from the designated counter of the selected EF.
   If several counters of the same file have to be decremented at the same time of the transaction, it is
-  RECOMMENDED to use <<op_TransactionManager_prepareDecreaseCounters,`prepareDecreaseCounters`>> for optimisation
+  RECOMMENDED to use <<op_TransactionManager_prepareDecreaseCounters,`prepareDecreaseCounters`>> for optimization
   reasons.
 
   Once processed, the data is available in the <<type_CalypsoCard,`CalypsoCard`>> through its dedicated file
@@ -3134,7 +3134,7 @@ returning genuine transaction audit data.
 | Description
 | Adds an *Increase* command. If several counters of the same file have to be incremented at the same time of the
   transaction, it is RECOMMENDED to use
-  <<op_TransactionManager_prepareIncreaseCounters,`prepareIncreaseCounters`>> for optimisation reasons.
+  <<op_TransactionManager_prepareIncreaseCounters,`prepareIncreaseCounters`>> for optimization reasons.
 
   Once processed, the data is available in the <<type_CalypsoCard,`CalypsoCard`>> through its dedicated file
   and data management operations.
@@ -3234,7 +3234,7 @@ Stored Value application to link (5 to 16 bytes) or an empty `ByteArray` for `ST
   command is placed outside a secure session. Inside a secure session, it fails unless `authorizeFileNotFoundError()`
   has been called on the security settings; the `CalypsoCard` may then simply not be filled.
 
-  For the validity of the offset and the number of bytes to read, two behaviours apply depending on whether the
+  For the validity of the offset and the number of bytes to read, two behaviors apply depending on whether the
   command is placed inside a secure session. Outside a secure session (*best-effort* mode), it does not fail whatever
   their validity. Inside a secure session (*strict* mode), it fails if they are invalid.
 
@@ -3898,7 +3898,7 @@ Their concrete content is exposed through the <<ref_cna_tcca,CNA-TCCA-API>> exte
 | Value                | Since | Description
 | `LINEAR`             | 1.0 | Linear EF (1 to several records).
 | `BINARY`             | 1.0 | Binary EF (single continuous sequence of data bytes).
-| `CYCLIC`             | 1.0 | Cyclic EF (records organised in a cycle, from the most recent to the oldest).
+| `CYCLIC`             | 1.0 | Cyclic EF (records organized in a cycle, from the most recent to the oldest).
 | `COUNTERS`           | 1.0 | Counters EF (single record containing K counters of three bytes each).
 | `SIMULATED_COUNTERS` | 1.0 | Simulated counter EF (linear file with a single record, kept for Calypso Rev 2 compatibility).
 |===
@@ -3977,9 +3977,9 @@ Both symmetric modes share the same underlying cryptography and only differ in t
 [cols="^.^3,^.^1,.^5", options="header"]
 |===
 | Value                       | Since | Description
-| `NO_SESSION`                | 3.0   | No secure session is open: none has been opened yet, or the last one has been closed or cancelled.
+| `NO_SESSION`                | 3.0   | No secure session is open: none has been opened yet, or the last one has been closed or canceled.
 | `ASYMMETRIC`                | 3.0   | PKI secure session.
-| `SYMMETRIC_PERSONALIZATION` | 3.0   | Symmetric secure session opened with the personalisation write access level.
+| `SYMMETRIC_PERSONALIZATION` | 3.0   | Symmetric secure session opened with the personalization write access level.
 | `SYMMETRIC_LOAD`            | 3.0   | Symmetric secure session opened with the load write access level.
 | `SYMMETRIC_DEBIT`           | 3.0   | Symmetric secure session opened with the debit write access level.
 |===
@@ -3993,7 +3993,7 @@ Both symmetric modes share the same underlying cryptography and only differ in t
 | Kind       | Enumeration
 | Namespace  | `calypso.card`
 | Since      | 1.0
-| Purpose    | Expected behaviour of the *Select File* command (cf. ISO/IEC 7816-4 and Calypso specifications).
+| Purpose    | Expected behavior of the *Select File* command (cf. ISO/IEC 7816-4 and Calypso specifications).
 |===
 
 [cols="^.^3,^.^1,.^5", options="header"]
@@ -4038,7 +4038,7 @@ Both symmetric modes share the same underlying cryptography and only differ in t
 [cols="^.^3,^.^1,.^5", options="header"]
 |===
 | Value              | Since | Description
-| `PERSONALIZATION`  | 1.0 | Personalisation, load and debit operations -- uses the *issuer* key.
+| `PERSONALIZATION`  | 1.0 | Personalization, load and debit operations -- uses the *issuer* key.
 | `LOAD`             | 1.0 | Load and debit operations -- uses the *load* key.
 | `DEBIT`            | 1.0 | Debit operations only -- uses the *debit* key.
 |===
@@ -4100,7 +4100,7 @@ restated for each error.
 
 The inconsistency falls into one of the following cases:
 
-* a *de-synchronisation of the APDU exchanges*, that is, a number of APDU responses different from the number of
+* a *de-synchronization of the APDU exchanges*, that is, a number of APDU responses different from the number of
   APDU requests;
 * an *inconsistency in the card data*, which can happen for example when the data read outside the secure session
   differs from the data read inside it.
@@ -4170,7 +4170,7 @@ The inconsistency falls into one of the following cases:
 | Kind       | Error
 | Namespace  | `calypso.card.transaction`
 | Since      | 1.0
-| Purpose    | Indicates that the card requires an unauthorised session key.
+| Purpose    | Indicates that the card requires an unauthorized session key.
 |===
 
 // =============================================================================
