@@ -751,12 +751,13 @@ table.tableblock th p {
 <ul class="sectlevel3">
 <li><a href="#_naming">2.4.1. Naming</a></li>
 <li><a href="#_data_types">2.4.2. Data types</a></li>
-<li><a href="#_type_tables">2.4.3. Type tables</a></li>
-<li><a href="#_property_tables">2.4.4. Property tables</a></li>
-<li><a href="#_operation_tables">2.4.5. Operation tables</a></li>
-<li><a href="#_presentation_order">2.4.6. Presentation order</a></li>
-<li><a href="#_operation_contracts">2.4.7. Operation contracts</a></li>
-<li><a href="#_concurrency">2.4.8. Concurrency</a></li>
+<li><a href="#_value_ownership">2.4.3. Value ownership</a></li>
+<li><a href="#_type_tables">2.4.4. Type tables</a></li>
+<li><a href="#_property_tables">2.4.5. Property tables</a></li>
+<li><a href="#_operation_tables">2.4.6. Operation tables</a></li>
+<li><a href="#_presentation_order">2.4.7. Presentation order</a></li>
+<li><a href="#_operation_contracts">2.4.8. Operation contracts</a></li>
+<li><a href="#_concurrency">2.4.9. Concurrency</a></li>
 </ul>
 </li>
 <li><a href="#_references_and_resources">2.5. References and Resources</a>
@@ -782,7 +783,7 @@ table.tableblock th p {
 <ul class="sectlevel3">
 <li><a href="#_bounded_command_exchanges">4.3.1. Bounded command exchanges</a></li>
 <li><a href="#_mechanism">4.3.2. Mechanism</a></li>
-<li><a href="#_behaviour_on_overrun">4.3.3. Behaviour on overrun</a></li>
+<li><a href="#_behavior_on_overrun">4.3.3. Behavior on overrun</a></li>
 <li><a href="#_what_the_ticketing_application_sees">4.3.4. What the ticketing application sees</a></li>
 </ul>
 </li>
@@ -1068,7 +1069,7 @@ programming language, under the license of their choice.</p>
 <h2 id="_abstract"><a class="anchor" href="#_abstract"></a><a class="link" href="#_abstract">1. Abstract</a></h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>This document is the official technical specification of the <strong>Terminal Calypso Card API</strong> standardised
+<p>This document is the official technical specification of the <strong>Terminal Calypso Card API</strong> standardized
 by the <strong>Calypso Networks Association</strong> (CNA).
 It defines, in a language-agnostic way (using a notation inspired by the Kotlin language), the interfaces,
 classes, enumerations, errors, structural relationships and behavioural requirements that any conforming
@@ -1295,7 +1296,7 @@ the present context.</p>
 </div>
 <div class="paragraph">
 <p>An accessor names what it gives, and never carries a <code>get</code> prefix: a parameterless one is a property, and a
-parameterised one is an operation whose name states what it returns. An operation that is not an accessor
+parameterized one is an operation whose name states what it returns. An operation that is not an accessor
 names its act.</p>
 </div>
 <div class="paragraph">
@@ -1404,7 +1405,51 @@ semantic intent rather than the syntactic form.</p>
 </table>
 </div>
 <div class="sect3">
-<h4 id="_type_tables"><a class="anchor" href="#_type_tables"></a><a class="link" href="#_type_tables">2.4.3. Type tables</a></h4>
+<h4 id="_value_ownership"><a class="anchor" href="#_value_ownership"></a><a class="link" href="#_value_ownership">2.4.3. Value ownership</a></h4>
+<div class="paragraph">
+<p>The rules below govern the data values the API exchanges; they do not apply to an interface instance, to the
+receiver that a fluent operation returns, or to an error carried as <code>Any</code>, none of which is a value, and each
+of which the sections defining it govern.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Values received.</strong> A value that an operation receives is copied by the implementation before the operation
+returns; the caller MAY reuse or modify it as soon as the call returns.</p>
+</li>
+<li>
+<p><strong>Values returned.</strong> A value that an interface property or an operation returns belongs to the caller: it is
+independent of the API&#8217;s state, and modifying it affects nothing.</p>
+</li>
+<li>
+<p><strong>Ownership transfer.</strong> A <strong>Data</strong> type transfers ownership instead: the value it is constructed with belongs to
+the instance, and no party modifies it afterwards&#8201;&#8212;&#8201;which is what makes two instances carrying the same
+bytes equal. Passing a <strong>Data</strong> instance to an operation changes nothing for its content: the transfer took
+place at construction, and the permission above does not give the content back.</p>
+</li>
+<li>
+<p><strong>Shared values.</strong> A parameter whose type name carries the <code>Mutable</code> prefix is the stated exception: the
+implementation retains it and writes into it. That exception is also the only place where the API keeps the
+caller&#8217;s own value beyond the call that passed it: it is written into for as long as the object that holds
+it operates, which a binding in a language without a garbage collector has to carry explicitly&#8201;&#8212;&#8201;by a
+shared owner, or by a lifetime borne by that object&#8217;s type. It is then the only data value two instances
+share through which a write is observable.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Modifying a value in breach of these rules is a contract error: no error reports it, and the outcome is
+undefined.</p>
+</div>
+<div class="paragraph">
+<p>Copying is the means, not the rule: a binding whose language guarantees that a party cannot modify a value it
+has handed over, nor modify one it has handed out while the other party holds it, MAY exchange that value
+without copying it. An ownership transfer the compiler enforces and a borrow it checks both satisfy the rules
+above.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_type_tables"><a class="anchor" href="#_type_tables"></a><a class="link" href="#_type_tables">2.4.4. Type tables</a></h4>
 <div class="paragraph">
 <p>Each interface, class, enumeration and error defined in this document is described by a table of the form:</p>
 </div>
@@ -1455,7 +1500,7 @@ notes, value tables or examples&#8201;&#8212;&#8201;is placed as prose below the
 </div>
 </div>
 <div class="sect3">
-<h4 id="_property_tables"><a class="anchor" href="#_property_tables"></a><a class="link" href="#_property_tables">2.4.4. Property tables</a></h4>
+<h4 id="_property_tables"><a class="anchor" href="#_property_tables"></a><a class="link" href="#_property_tables">2.4.5. Property tables</a></h4>
 <div class="paragraph">
 <p>The properties of a type&#8201;&#8212;&#8201;its members read without an argument&#8201;&#8212;&#8201;are gathered in a single table, whose
 columns are:</p>
@@ -1495,7 +1540,7 @@ answer under those terms is an operation, and is described by an operation table
 </div>
 </div>
 <div class="sect3">
-<h4 id="_operation_tables"><a class="anchor" href="#_operation_tables"></a><a class="link" href="#_operation_tables">2.4.5. Operation tables</a></h4>
+<h4 id="_operation_tables"><a class="anchor" href="#_operation_tables"></a><a class="link" href="#_operation_tables">2.4.6. Operation tables</a></h4>
 <div class="paragraph">
 <p>Each operation defined in this document is described by a table of the form:</p>
 </div>
@@ -1515,7 +1560,7 @@ answer under those terms is an operation, and is described by an operation table
 </tr>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Description</p></th>
-<td class="tableblock halign-left valign-middle"><p class="tableblock">A normative description of the operation&#8217;s behaviour.</p></td>
+<td class="tableblock halign-left valign-middle"><p class="tableblock">A normative description of the operation&#8217;s behavior.</p></td>
 </tr>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Parameters</p></th>
@@ -1541,7 +1586,7 @@ answer under those terms is an operation, and is described by an operation table
 </table>
 </div>
 <div class="sect3">
-<h4 id="_presentation_order"><a class="anchor" href="#_presentation_order"></a><a class="link" href="#_presentation_order">2.4.6. Presentation order</a></h4>
+<h4 id="_presentation_order"><a class="anchor" href="#_presentation_order"></a><a class="link" href="#_presentation_order">2.4.7. Presentation order</a></h4>
 <div class="paragraph">
 <p>Within a <code>===</code> section, types are presented in the alphabetical order of their names.</p>
 </div>
@@ -1566,9 +1611,15 @@ sections being navigated by scrolling rather than taken in at a glance.</p>
 </li>
 </ul>
 </div>
+<div class="paragraph">
+<p>In a <strong>Data</strong> type, that order is also the order in which a binding exposes the parameters of the constructor,
+and a language without named arguments can only leave out a trailing run of them. The properties carrying a
+default are therefore ordered from the one most often set to the one least often set, so that the ordinary
+case is built with the fewest arguments.</p>
+</div>
 </div>
 <div class="sect3">
-<h4 id="_operation_contracts"><a class="anchor" href="#_operation_contracts"></a><a class="link" href="#_operation_contracts">2.4.7. Operation contracts</a></h4>
+<h4 id="_operation_contracts"><a class="anchor" href="#_operation_contracts"></a><a class="link" href="#_operation_contracts">2.4.8. Operation contracts</a></h4>
 <div class="paragraph">
 <p>To avoid repetition, the following rules apply to every operation table in <a href="#sec_specification">Chapter 5</a> and are therefore
 not restated for each operation:</p>
@@ -1612,11 +1663,29 @@ operation returns a non-<code>null</code> value.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_concurrency"><a class="anchor" href="#_concurrency"></a><a class="link" href="#_concurrency">2.4.8. Concurrency</a></h4>
+<h4 id="_concurrency"><a class="anchor" href="#_concurrency"></a><a class="link" href="#_concurrency">2.4.9. Concurrency</a></h4>
 <div class="paragraph">
-<p>Unless explicitly stated otherwise, the stateful types defined by this specification are <strong>not</strong> thread-safe. A given
-instance MUST be accessed from a single thread at a time; concurrent use of the same instance without external
-synchronisation results in undefined behaviour. Distinct instances MAY be used concurrently.</p>
+<p>Unless explicitly stated otherwise, the stateful types defined by this specification are <strong>not</strong> thread-safe. A
+given instance MUST be accessed from a single thread at a time; concurrent use of the same instance without
+external synchronization results in undefined behavior. Distinct instances MAY be used concurrently.</p>
+</div>
+<div class="paragraph">
+<p>Handing an instance or a value to another thread MUST be synchronized in its own right, whether or not what is
+handed over is stateful: without that synchronization, the second thread may observe only part of what the
+first wrote. A value a <strong>Data</strong> type owns is no exception: that no party modifies it does not make its bytes
+visible to a thread that did not write them.</p>
+</div>
+<div class="paragraph">
+<p>Two instances count as one for the rules above whenever a write through one is observable through the other:
+an instance and the one that updates it, two that feed a common queue, or two that hold the same value passed
+under the <code>Mutable</code> exception of <strong>Value ownership</strong>. They MUST then be used from a single thread at a time.</p>
+</div>
+<div class="paragraph">
+<p>These rules bind the caller&#8217;s threads. Where this specification states that an activity of the implementation
+runs on a thread of its own&#8201;&#8212;&#8201;the monitoring job of an observable reader, which the <strong>Terminal Reader API</strong>
+defines and which may detect a card removal while card processing runs on another thread&#8201;&#8212;&#8201;the implementation
+MUST synchronize what that activity touches. It MUST likewise synchronize any link it creates between two
+instances where this specification states none.</p>
 </div>
 </div>
 </div>
@@ -1892,7 +1961,7 @@ is backward-compatible per that API&#8217;s evolution policy.</p>
 </tr>
 <tr>
 <td class="tableblock halign-center valign-middle"><p class="tableblock">UML</p></td>
-<td class="tableblock halign-left valign-middle"><p class="tableblock">Unified Modelling Language</p></td>
+<td class="tableblock halign-left valign-middle"><p class="tableblock">Unified Modeling Language</p></td>
 </tr>
 </tbody>
 </table>
@@ -2049,7 +2118,7 @@ When no measurement is available&#8201;&#8212;&#8201;the reader neither enforces
 </div>
 </div>
 <div class="sect3">
-<h4 id="_behaviour_on_overrun"><a class="anchor" href="#_behaviour_on_overrun"></a><a class="link" href="#_behaviour_on_overrun">4.3.3. Behaviour on overrun</a></h4>
+<h4 id="_behavior_on_overrun"><a class="anchor" href="#_behavior_on_overrun"></a><a class="link" href="#_behavior_on_overrun">4.3.3. Behavior on overrun</a></h4>
 <div class="paragraph">
 <p>When the effective duration of a bounded command exchange exceeds the applicable bound, the exchange MUST be
 reported as failed and the error propagated to the application as an <code>InvalidCardResponse</code>
@@ -2058,7 +2127,7 @@ reported as failed and the error propagated to the application as an <code>Inval
 <div class="ulist">
 <ul>
 <li>
-<p><strong>A secure session is open.</strong> The session MUST be cancelled automatically before the error is propagated, so that no
+<p><strong>A secure session is open.</strong> The session MUST be canceled automatically before the error is propagated, so that no
 modification performed during the session is validated by the card.</p>
 </li>
 <li>
@@ -2132,11 +2201,11 @@ when its service is absent or cannot answer.</p>
 <p>The application serial number of a <strong>Calypso HCE</strong> application is made of two fields: the two most significant bytes,
 the <strong>SN Header</strong>, carry the date and time of end of validity of the token, coded as the number of half-days
 elapsed since 1 January 2010 at 0:00 <strong>local time</strong>; the six remaining bytes are the SN Value, which identifies the
-application. The header is not significant when it is equal to <code>0</code>. An HCE application is recognised by the two
+application. The header is not significant when it is equal to <code>0</code>. An HCE application is recognized by the two
 most significant bits of the fourth byte of its serial number.</p>
 </div>
 <div class="paragraph">
-<p>What that validity materialises depends on the cryptographic nature of the transaction: in symmetric-key mode it is
+<p>What that validity materializes depends on the cryptographic nature of the transaction: in symmetric-key mode it is
 the end of validity of the <strong>debit key</strong>; in PKI mode it is the expiry date of the key carried by the card
 certificate. This API names the token, which has a single validity window whatever the mode.</p>
 </div>
@@ -2146,9 +2215,9 @@ resolution of the encoding is half a day, so a difference of time zone between t
 validity window by the corresponding offset.</p>
 </div>
 <div class="paragraph">
-<p>Nothing in the card dialogue reveals an outdated header. In symmetric-key mode, the header takes part in the
+<p>Nothing in the card dialog reveals an outdated header. In symmetric-key mode, the header takes part in the
 diversification of the keys, so a card whose validity window has passed still authenticates normally. In PKI mode,
-the expiry is attested by the card certificate and is not signalled by the card either. The verification therefore
+the expiry is attested by the card certificate and is not signaled by the card either. The verification therefore
 belongs to the terminal, and this specification splits it in three.</p>
 </div>
 <div class="paragraph">
@@ -2757,7 +2826,7 @@ transactions remain than the card will grant.</p>
 <td class="tableblock halign-center valign-middle"><p class="tableblock"><code>Boolean</code></p></td>
 <td class="tableblock halign-center valign-middle"><p class="tableblock"><code>false</code></p></td>
 <td class="tableblock halign-center valign-middle"><p class="tableblock">1.1</p></td>
-<td class="tableblock halign-left valign-middle"><p class="tableblock">When true, the data is analysed at <code>offset</code>, then repeatedly at each following offset until the end of the
+<td class="tableblock halign-left valign-middle"><p class="tableblock">When true, the data is analyzed at <code>offset</code>, then repeatedly at each following offset until the end of the
   record.</p></td>
 </tr>
 <tr>
@@ -3455,8 +3524,8 @@ invalidation carried by the card itself. See <a href="#sec_card_revocation">Card
 <td class="tableblock halign-center valign-middle"><p class="tableblock"><code>Set&lt;ElementaryFile&gt;</code></p></td>
 <td class="tableblock halign-center valign-middle"><p class="tableblock">3.0</p></td>
 <td class="tableblock halign-left valign-middle"><p class="tableblock">All known EFs of the current DF, each an <a href="#type_ElementaryFile"><code>ElementaryFile</code></a>: an empty <code>Set</code> if no EF
-  is known. During a secure session, this set reflects every in-session modification, which is rolled
-  back on session failure.</p></td>
+  is known. During a secure session, every read reflects the in-session modifications applied so far, which
+  are rolled back on session failure.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-center valign-middle"><p class="tableblock"><a id="prop_CalypsoCard_isDfRatified"></a> <code>isDfRatified</code></p></td>
@@ -4909,7 +4978,7 @@ data);</p>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Description</p></th>
 <td class="tableblock halign-left valign-middle"><p class="tableblock">Requests to mutually authenticate the card and the terminal <strong>before</strong> the secure session is closed. The use of
-this feature penalises the execution time of the secure session and SHOULD be used only when needed (e.g. before
+this feature penalizes the execution time of the secure session and SHOULD be used only when needed (e.g. before
 sending sensitive commands).</p></td>
 </tr>
 <tr>
@@ -4987,7 +5056,7 @@ sending sensitive commands).</p></td>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Description</p></th>
 <td class="tableblock halign-left valign-middle"><p class="tableblock">Schedules an <strong>Open Secure Session</strong> command in PKI mode. If the next prepared command is a <strong>Read One Record</strong> or
-<strong>Read One Or More Counters</strong>, it will be merged with the session opening for optimisation.</p></td>
+<strong>Read One Or More Counters</strong>, it will be merged with the session opening for optimization.</p></td>
 </tr>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Returns</p></th>
@@ -5189,10 +5258,10 @@ in the crypto module.</p></td>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Description</p></th>
 <td class="tableblock halign-left valign-middle"><p class="tableblock">Schedules an <strong>Open Secure Session</strong> command. The secure session is opened with the supplied
-  <a href="#type_WriteAccessLevel"><code>WriteAccessLevel</code></a>, depending on whether the transaction profile is personalisation,
+  <a href="#type_WriteAccessLevel"><code>WriteAccessLevel</code></a>, depending on whether the transaction profile is personalization,
   reload or debit.</p>
 <p class="tableblock">  If the next prepared command is a <strong>Read One Record</strong> or <strong>Read One Or More Counters</strong>, it is merged with the
-  session opening for optimisation, unless the pre-open mode is active or the read-merge optimisation has been
+  session opening for optimization, unless the pre-open mode is active or the read-merge optimization has been
   disabled. This mechanism may in some cases be incompatible with the security constraints; it can then be
   disabled via
   <a href="#op_SymmetricCryptoSecuritySettings_disableReadOnSessionOpening"><code>SymmetricCryptoSecuritySettings.disableReadOnSessionOpening</code></a>.</p></td>
@@ -5595,7 +5664,7 @@ mode.</p></td>
 </tr>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Pre-conditions</p></th>
-<td class="tableblock halign-left valign-middle"><p class="tableblock"><strong>State</strong>&#8201;&#8212;&#8201;a secure session is open or its opening is prepared, and neither a closing nor a cancelling is already prepared.</p></td>
+<td class="tableblock halign-left valign-middle"><p class="tableblock"><strong>State</strong>&#8201;&#8212;&#8201;a secure session is open or its opening is prepared, and neither a closing nor a canceling is already prepared.</p></td>
 </tr>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Errors</p></th>
@@ -5654,7 +5723,7 @@ mode.</p></td>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Description</p></th>
 <td class="tableblock halign-left valign-middle"><p class="tableblock">Allows a secure session to be opened with a <strong>Calypso HCE</strong> application whose token has expired or whose
-  validity could not be evaluated. Without this authorisation, preparing such a session opening violates a
+  validity could not be evaluated. Without this authorization, preparing such a session opening violates a
   pre-condition of the operation. The verdict remains exposed by
   <a href="#prop_CalypsoCard_isHceTokenValid"><code>CalypsoCard.isHceTokenValid</code></a> in every case. See
   <a href="#sec_hce_validity">HCE token validity</a>.</p></td>
@@ -5774,7 +5843,7 @@ mode.</p></td>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Description</p></th>
 <td class="tableblock halign-left valign-middle"><p class="tableblock">Allows a secure session to be opened with a card that is revoked, or whose revocation status could not be
   verified because no <a href="#type_CardRevocationStatusProvider"><code>CardRevocationStatusProvider</code></a> was registered. Without
-  this authorisation,
+  this authorization,
   preparing such a session opening violates a pre-condition of the operation. The verdict remains exposed by
   <a href="#prop_CalypsoCard_isRevoked"><code>CalypsoCard.isRevoked</code></a> in every case. See
   <a href="#sec_card_revocation">Card revocation</a>.</p></td>
@@ -5850,7 +5919,7 @@ mode.</p></td>
 </tr>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Description</p></th>
-<td class="tableblock halign-left valign-middle"><p class="tableblock">Adds an authorised session key. Default: every key accepted; once at least one key is added, only listed keys are accepted.</p></td>
+<td class="tableblock halign-left valign-middle"><p class="tableblock">Adds an authorized session key. Default: every key accepted; once at least one key is added, only listed keys are accepted.</p></td>
 </tr>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Parameters</p></th>
@@ -5893,7 +5962,7 @@ mode.</p></td>
 </tr>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Description</p></th>
-<td class="tableblock halign-left valign-middle"><p class="tableblock">Adds an authorised Stored Value (SV) key, identified by its KIF/KVC. Default: every SV key accepted; once at least one key is added, only listed keys are accepted.</p></td>
+<td class="tableblock halign-left valign-middle"><p class="tableblock">Adds an authorized Stored Value (SV) key, identified by its KIF/KVC. Default: every SV key accepted; once at least one key is added, only listed keys are accepted.</p></td>
 </tr>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Parameters</p></th>
@@ -6100,7 +6169,7 @@ mode.</p></td>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Description</p></th>
 <td class="tableblock halign-left valign-middle"><p class="tableblock">Disables the automatic merging of <strong>Open Secure Session</strong> with a possible <strong>Read Record</strong> command. By default, the
-  optimisation is performed; it may however be incompatible with the security requirements in some cases.</p></td>
+  optimization is performed; it may however be incompatible with the security requirements in some cases.</p></td>
 </tr>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Returns</p></th>
@@ -6215,7 +6284,7 @@ and remains the only SV command of the session it is executed in.</p>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Description</p></th>
 <td class="tableblock halign-left valign-middle"><div class="content"><div class="paragraph">
 <p>Enables the ratification mechanism, which handles an early card removal preventing the terminal from receiving
-the acknowledgement of the <strong>Close Secure Session</strong> command. Default: disabled.</p>
+the acknowledgment of the <strong>Close Secure Session</strong> command. Default: disabled.</p>
 </div>
 <div class="paragraph">
 <p>When enabled, a ratification command is added after the closing command in contactless mode. The card considers the
@@ -6318,8 +6387,8 @@ an unratified session can no longer be handled as the resumption of an interrupt
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Description</p></th>
 <td class="tableblock halign-left valign-middle"><p class="tableblock">Prepares the crypto module for the next transaction by anticipating the security context configuration.</p>
 <p class="tableblock">  This feature is only useful when the currently allocated cryptographic module will be used for the next
-  transaction. It is particularly relevant to optimise the transaction time in a ticketing context of user card
-  validation. For the optimisation to be effective, this operation MUST be called at the very end of the current
+  transaction. It is particularly relevant to optimize the transaction time in a ticketing context of user card
+  validation. For the optimization to be effective, this operation MUST be called at the very end of the current
   transaction, that is, <strong>after</strong> the user has been notified of the access right (e.g. after opening the gate).</p></td>
 </tr>
 <tr>
@@ -6457,7 +6526,7 @@ an unratified session can no longer be handled as the resumption of an interrupt
 </table>
 <div class="paragraph">
 <p><code>TransactionManager</code> defines the full <strong>prepare</strong> command surface (file selection, reads, writes, counters, PIN, asymmetric key-pair generation).
-The preparation step makes it possible to group commands together in order to minimise network data exchanges,
+The preparation step makes it possible to group commands together in order to minimize network data exchanges,
 which is especially useful in a distributed architecture.
 The bound <code>CalypsoCard</code> is updated after each successful APDU exchange, and parameter ranges are validated as documented in <a href="#type_CalypsoCardSelectionExtension">Section 5.3.4</a>.</p>
 </div>
@@ -6683,7 +6752,7 @@ returning genuine transaction audit data.
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Description</p></th>
 <td class="tableblock halign-left valign-middle"><p class="tableblock">Adds a <strong>Decrease</strong> command, which subtracts the supplied value from the designated counter of the selected EF.
   If several counters of the same file have to be decremented at the same time of the transaction, it is
-  RECOMMENDED to use <a href="#op_TransactionManager_prepareDecreaseCounters"><code>prepareDecreaseCounters</code></a> for optimisation
+  RECOMMENDED to use <a href="#op_TransactionManager_prepareDecreaseCounters"><code>prepareDecreaseCounters</code></a> for optimization
   reasons.</p>
 <p class="tableblock">  Once processed, the data is available in the <a href="#type_CalypsoCard"><code>CalypsoCard</code></a> through its dedicated file
   and data management operations.</p></td>
@@ -6870,7 +6939,7 @@ returning genuine transaction audit data.
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Description</p></th>
 <td class="tableblock halign-left valign-middle"><p class="tableblock">Adds an <strong>Increase</strong> command. If several counters of the same file have to be incremented at the same time of the
   transaction, it is RECOMMENDED to use
-  <a href="#op_TransactionManager_prepareIncreaseCounters"><code>prepareIncreaseCounters</code></a> for optimisation reasons.</p>
+  <a href="#op_TransactionManager_prepareIncreaseCounters"><code>prepareIncreaseCounters</code></a> for optimization reasons.</p>
 <p class="tableblock">  Once processed, the data is available in the <a href="#type_CalypsoCard"><code>CalypsoCard</code></a> through its dedicated file
   and data management operations.</p></td>
 </tr>
@@ -7042,7 +7111,7 @@ Stored Value application to link (5 to 16 bytes) or an empty <code>ByteArray</co
 <p class="tableblock">  The following <code>processCommands()</code> does not fail if the targeted file is not found (status word <code>6A82h</code>) when the
   command is placed outside a secure session. Inside a secure session, it fails unless <code>authorizeFileNotFoundError()</code>
   has been called on the security settings; the <code>CalypsoCard</code> may then simply not be filled.</p>
-<p class="tableblock">  For the validity of the offset and the number of bytes to read, two behaviours apply depending on whether the
+<p class="tableblock">  For the validity of the offset and the number of bytes to read, two behaviors apply depending on whether the
   command is placed inside a secure session. Outside a secure session (<strong>best-effort</strong> mode), it does not fail whatever
   their validity. Inside a secure session (<strong>strict</strong> mode), it fails if they are invalid.</p>
 <p class="tableblock">  Once processed, the data is available in the <a href="#type_CalypsoCard"><code>CalypsoCard</code></a> through its dedicated file
@@ -8356,7 +8425,7 @@ Their concrete content is exposed through the <a href="#ref_cna_tcca">CNA-TCCA-A
 <tr>
 <td class="tableblock halign-center valign-middle"><p class="tableblock"><code>CYCLIC</code></p></td>
 <td class="tableblock halign-center valign-middle"><p class="tableblock">1.0</p></td>
-<td class="tableblock halign-left valign-middle"><p class="tableblock">Cyclic EF (records organised in a cycle, from the most recent to the oldest).</p></td>
+<td class="tableblock halign-left valign-middle"><p class="tableblock">Cyclic EF (records organized in a cycle, from the most recent to the oldest).</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-center valign-middle"><p class="tableblock"><code>COUNTERS</code></p></td>
@@ -8594,7 +8663,7 @@ Both symmetric modes share the same underlying cryptography and only differ in t
 <tr>
 <td class="tableblock halign-center valign-middle"><p class="tableblock"><code>NO_SESSION</code></p></td>
 <td class="tableblock halign-center valign-middle"><p class="tableblock">3.0</p></td>
-<td class="tableblock halign-left valign-middle"><p class="tableblock">No secure session is open: none has been opened yet, or the last one has been closed or cancelled.</p></td>
+<td class="tableblock halign-left valign-middle"><p class="tableblock">No secure session is open: none has been opened yet, or the last one has been closed or canceled.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-center valign-middle"><p class="tableblock"><code>ASYMMETRIC</code></p></td>
@@ -8604,7 +8673,7 @@ Both symmetric modes share the same underlying cryptography and only differ in t
 <tr>
 <td class="tableblock halign-center valign-middle"><p class="tableblock"><code>SYMMETRIC_PERSONALIZATION</code></p></td>
 <td class="tableblock halign-center valign-middle"><p class="tableblock">3.0</p></td>
-<td class="tableblock halign-left valign-middle"><p class="tableblock">Symmetric secure session opened with the personalisation write access level.</p></td>
+<td class="tableblock halign-left valign-middle"><p class="tableblock">Symmetric secure session opened with the personalization write access level.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-center valign-middle"><p class="tableblock"><code>SYMMETRIC_LOAD</code></p></td>
@@ -8645,7 +8714,7 @@ Both symmetric modes share the same underlying cryptography and only differ in t
 </tr>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Purpose</p></th>
-<td class="tableblock halign-left valign-middle"><p class="tableblock">Expected behaviour of the <strong>Select File</strong> command (cf. ISO/IEC 7816-4 and Calypso specifications).</p></td>
+<td class="tableblock halign-left valign-middle"><p class="tableblock">Expected behavior of the <strong>Select File</strong> command (cf. ISO/IEC 7816-4 and Calypso specifications).</p></td>
 </tr>
 </tbody>
 </table>
@@ -8785,7 +8854,7 @@ Both symmetric modes share the same underlying cryptography and only differ in t
 <tr>
 <td class="tableblock halign-center valign-middle"><p class="tableblock"><code>PERSONALIZATION</code></p></td>
 <td class="tableblock halign-center valign-middle"><p class="tableblock">1.0</p></td>
-<td class="tableblock halign-left valign-middle"><p class="tableblock">Personalisation, load and debit operations&#8201;&#8212;&#8201;uses the <strong>issuer</strong> key.</p></td>
+<td class="tableblock halign-left valign-middle"><p class="tableblock">Personalization, load and debit operations&#8201;&#8212;&#8201;uses the <strong>issuer</strong> key.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-center valign-middle"><p class="tableblock"><code>LOAD</code></p></td>
@@ -8937,7 +9006,7 @@ restated for each error.</p>
 <div class="ulist">
 <ul>
 <li>
-<p>a <strong>de-synchronisation of the APDU exchanges</strong>, that is, a number of APDU responses different from the number of
+<p>a <strong>de-synchronization of the APDU exchanges</strong>, that is, a number of APDU responses different from the number of
 APDU requests;</p>
 </li>
 <li>
@@ -9102,7 +9171,7 @@ differs from the data read inside it.</p>
 </tr>
 <tr>
 <th class="tableblock halign-center valign-middle"><p class="tableblock">Purpose</p></th>
-<td class="tableblock halign-left valign-middle"><p class="tableblock">Indicates that the card requires an unauthorised session key.</p></td>
+<td class="tableblock halign-left valign-middle"><p class="tableblock">Indicates that the card requires an unauthorized session key.</p></td>
 </tr>
 </tbody>
 </table>
