@@ -203,6 +203,9 @@ A software product conforms to this specification if and only if:
 . it raises errors exclusively of the types defined in <<sec_errors>> for the situations described,
 . it preserves the structural relationships described in <<sec_architecture>>.
 
+Every part of this document is normative except its annexes and the sections it explicitly marks as
+_informative_: those explain, illustrate or record a position, and carry no conformance requirement.
+
 Throughout this specification, the key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**,
 **MAY** and **OPTIONAL** are to be interpreted as described in <<ref_rfc2119,RFC 2119>> and <<ref_rfc8174,RFC 8174>> when, and only when,
 they appear in all capitals.
@@ -251,16 +254,23 @@ semantic intent rather than the syntactic form.
 | `Byte`           | Signed 8-bit value.                                                                 | `byte`, `i8`.
 | `Short`          | Signed 16-bit integer.                                                              | `short`, `Int16`, `i16`.
 | `Int`            | Signed 32-bit integer.                                                              | `int`, `Int32`, `i32`.
+| `Long`           | Signed 64-bit integer.                                                              | `long`, `Int64`, `i64`.
 | `ByteArray`      | Ordered sequence of octets.                                                         | `byte[]`, `[u8]`, `bytes`.
 | `List<T>`        | Ordered collection of `T` values, may contain duplicates.                           | `List<T>`, `Vec<T>`.
 | `Set<T>`         | Unordered collection of unique `T` values.                                          | `Set<T>`, `HashSet<T>`.
 | `Map<K,V>`       | Associative array binding keys of type `K` to values of type `V`.                   | `Map<K,V>`, `Dictionary<K,V>`, `HashMap<K,V>`.
 | `Any`            | Value of any type, root of the type hierarchy.                                      | `Object`, `Any`, `object`, `Box<dyn Any>`.
-| `T?`             | Nullable value: either a `T` value or `null`.                                       | `Integer`/`Short`/`Byte` (boxed), `Optional<T>`, `T?`, `Option<T>`.
+| `T?`             | Nullable value: either a `T` value or `null`.                                       | `Integer`/`Short`/`Byte`/`Long` (boxed), `Optional<T>`, `T?`, `Option<T>`.
 | `null`           | Absence of value, the alternative held by a nullable type.                          | `null`, `nil`, `None`.
 | `Self`           | Own type of the receiver: a fluent operation returns the instance it was called on. | `Self`, `T` (recursive generic).
 | `Unit`           | Indicates that an operation returns no value.                                       | `void`, `Unit`, `()`.
 |===
+
+This table is exhaustive. A type position -- the *Type* column of a constants, property or common-property
+table, and the return type and each parameter type of a signature -- holds one of the names above, with its
+type arguments substituted where it is parameterized and the `?` suffix where the value is nullable, or the
+name of a type defined by this document, or the name of a type defined by another specification, designated
+as stated in *Type tables*. No other notation appears in a type position.
 
 ==== Value ownership
 
@@ -300,12 +310,23 @@ Each interface, class, enumeration and error defined in this document is describ
 | Name       | The type's normalized name.
 | Kind       | The category of the type (interface, class, enumeration, error, etc.).
 | Namespace  | The namespace in which the type is defined.
-| Extends    | The type extended by this type, when applicable.
-| Implements | The interface implemented by this type, when applicable.
+| Extends    | The type extended by this type, when applicable, designated as stated below.
+| Implements | The interface implemented by this type, when applicable, designated as stated below.
+| Errors     | The errors defined by this document that the operations the type inherits may raise, when applicable. The row states what the type adds to the rows of its supertypes; the union along the inheritance chain, together with the errors the inherited operations declare in the specification defining them, is exhaustive. The operations this document defines itself declare their own in their *Errors* row.
 | Since      | The version of the API in which the type was introduced.
 | Purpose    | A normative description of the type's responsibility.
 | See also   | Cross-references to related operations or types, each a hyperlink to the corresponding table. Present only when applicable.
 |===
+
+A type is identified, across the CNA Terminal APIs, by its namespace and its name taken together: the name
+alone is not unique, two specifications being free to define the same name in their own namespaces. The
+anchor of a type table is derived from the name alone, and is therefore unique within this document only.
+
+The *Extends* and *Implements* rows designate a type defined by this document by a cross-reference to its
+table, and a type defined by another specification by its namespace-qualified name, in code style, followed
+by the reference of that specification in parentheses. Everywhere else -- in a type position, and in prose --
+a type of another specification is named by its own name followed by that same reference, the two together
+identifying it without ambiguity, a name being unique within the specification that defines it.
 
 The *Purpose* row states, in one or two sentences, the responsibility of the type and the way an instance is
 obtained. It is meant to be scanned, not read: any content that requires structure or depth -- rules, lists,
@@ -1307,7 +1328,7 @@ include::uml/class-diagram.puml[Terminal Calypso Card API class diagram]
 | Name       | `CalypsoCard`
 | Kind       | Interface
 | Namespace  | `calypso.card.card`
-| Extends    | `IsoSmartCard` (<<ref_cna_tr,CNA-TR-API>>)
+| Extends    | `reader.selection.spi.IsoSmartCard` (<<ref_cna_tr,CNA-TR-API>>)
 | Since      | 1.0
 | Purpose    | Dynamic view of the card's content, updated from selection to the end of the transaction.
 |===
@@ -1907,7 +1928,7 @@ transaction managers. The supplied factory provides the cryptographic module tha
 | Name       | `CalypsoCardSelectionExtension`
 | Kind       | Interface
 | Namespace  | `calypso.card.card`
-| Extends    | `IsoCardSelectionExtension` (<<ref_cna_tr,CNA-TR-API>>)
+| Extends    | `reader.selection.spi.IsoCardSelectionExtension` (<<ref_cna_tr,CNA-TR-API>>)
 | Since      | 2.0
 | Purpose    | Enriches the <<ref_cna_tr,CNA-TR-API>> selection scenario with Calypso-specific commands and pre-opening of a secure session. An instance is obtained via <<op_CalypsoCardApiFactory_createCalypsoCardSelectionExtension,`CalypsoCardApiFactory.createCalypsoCardSelectionExtension`>>.
 |===
@@ -2270,9 +2291,14 @@ No additional operation declared.
 | Kind       | Interface
 | Namespace  | `calypso.card.transaction`
 | Extends    | <<type_SecureTransactionManager,`SecureTransactionManager`>>
+| Errors     | <<type_UnauthorizedKey,`UnauthorizedKey`>>
 | Since      | 2.0
 | Purpose    | Common operations for every transaction manager backed by *symmetric* cryptography.
 |===
+
+<<type_UnauthorizedKey,`UnauthorizedKey`>> is raised by the inherited `processCommands()` when the card requires a
+session key that the security settings do not authorize. It adds to the errors
+<<type_SecureTransactionManager,`SecureTransactionManager`>> declares.
 
 [[op_SecureSymmetricCryptoTransactionManager_prepareChangeKey]]
 ===== Prepare Change Key
@@ -2488,9 +2514,18 @@ in the crypto module.
 | Kind       | Interface
 | Namespace  | `calypso.card.transaction`
 | Extends    | <<type_TransactionManager,`TransactionManager`>>
+| Errors
+| <<type_CardSignatureNotVerifiable,`CardSignatureNotVerifiable`>>,
+  <<type_Crypto,`Crypto`>>,
+  <<type_CryptoIO,`CryptoIO`>>,
+  <<type_InvalidCardSignature,`InvalidCardSignature`>>
 | Since      | 2.0
 | Purpose    | Common operations for every secure (cryptographically-backed) transaction manager.
 |===
+
+The errors listed in the *Errors* row above are raised by the inherited `processCommands()`, which computes the
+session cryptography and verifies the card signature; they add to those <<type_TransactionManager,`TransactionManager`>>
+declares.
 
 [cols="^.^1,^.^1,^.^1,.^5", options="header"]
 |===
@@ -2916,7 +2951,10 @@ an unratified session can no longer be handled as the resumption of an interrupt
 | Name       | `TransactionManager`
 | Kind       | Interface
 | Namespace  | `calypso.card.transaction`
-| Extends    | `IsoCardTransactionManager` (<<ref_cna_tr,CNA-TR-API>>)
+| Extends    | `reader.transaction.spi.IsoCardTransactionManager` (<<ref_cna_tr,CNA-TR-API>>)
+| Errors
+| <<type_InconsistentData,`InconsistentData`>>,
+  <<type_InvalidPin,`InvalidPin`>>
 | Since      | 2.0
 | Purpose    | Common operations for every Calypso card transaction. Prepare/process model. Extending `IsoCardTransactionManager` grants access to the multi-channel cast `asMultichannelCardTransactionManager()` defined by <<ref_cna_tr,CNA-TR-API>> when the underlying ISO/IEC 7816-4 card supports multi-channel.
 |===
@@ -2924,6 +2962,9 @@ an unratified session can no longer be handled as the resumption of an interrupt
 `TransactionManager` defines the full *prepare* command surface (file selection, reads, writes, counters, PIN, asymmetric key-pair generation).
 The preparation step makes it possible to group commands together in order to minimize network data exchanges,
 which is especially useful in a distributed architecture.
+
+The errors listed in the *Errors* row above are raised by the inherited `processCommands()`, which executes the
+prepared commands, and never at preparation time.
 The bound `CalypsoCard` is updated after each successful APDU exchange, and parameter ranges are validated as documented in <<type_CalypsoCardSelectionExtension>>.
 
 Processing of prepared commands is inherited from `CardTransactionManager` (<<ref_cna_tr,CNA-TR-API>>) via the
@@ -4048,9 +4089,23 @@ Both symmetric modes share the same underlying cryptography and only differ in t
 [[sec_errors]]
 === Errors
 
-Every error defined below carries two properties: `message` (`String`), which describes the condition, and
-`cause` (`Any?`), the underlying error that triggered it, `null` when there is none. They are not
-restated for each error.
+The properties below are carried by the errors this section defines. They are not restated for each error,
+and the *Since* of such a property is the *Since* of the error that carries it.
+
+[cols="^.^1,^.^1,.^2,.^4", options="header"]
+|===
+| Name | Type | Carried by | Description
+
+| `message`
+| `String`
+| Every error.
+| Describes the condition that raised the error.
+
+| `cause`
+| `Any?`
+| Every error.
+| The underlying error that triggered this one; `null` when there is none.
+|===
 
 [[type_CardSignatureNotVerifiable]]
 ==== Card Signature Not Verifiable
