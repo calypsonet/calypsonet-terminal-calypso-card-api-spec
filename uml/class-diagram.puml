@@ -420,7 +420,7 @@ package "transaction" as transaction {
         +val shouldFetchFirstMatchingResult: Boolean = false
     }
     ' Errors
-    exception "SessionBufferOverflow\nUnauthorizedKey\nInvalidPin\nInvalidCertificate\nInconsistentData\nInvalidCardSignature\nCardSignatureNotVerifiable\nCrypto\nCryptoIO" as errors <<error>> <<green>> {
+    exception "«<back:yellow>TerminalApi</back>»\nSessionBufferOverflow\nUnauthorizedKey\nInvalidPin\nInvalidCertificate\nInconsistentData\nInvalidCardSignature\nCardSignatureNotVerifiable\nCrypto\nCryptoIO" as errors <<error>> <<green>> {
         +val message: String
         +val cause: Any?
     }

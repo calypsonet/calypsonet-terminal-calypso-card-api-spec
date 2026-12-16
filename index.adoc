@@ -4115,6 +4115,7 @@ and the *Since* of such a property is the *Since* of the error that carries it.
 | Name       | `CardSignatureNotVerifiable`
 | Kind       | Error
 | Namespace  | `calypso.card.transaction`
+| Extends    | `reader.TerminalApi` (<<ref_cna_tr,CNA-TR-API>>)
 | Since      | 1.2
 | Purpose    | Indicates that the card has correctly closed the secure session but that the authenticity of the session cannot be verified because the crypto module is no longer available (timeout, network problem, etc.).
 |===
@@ -4127,6 +4128,7 @@ and the *Since* of such a property is the *Since* of the error that carries it.
 | Name       | `Crypto`
 | Kind       | Error
 | Namespace  | `calypso.card.transaction`
+| Extends    | `reader.TerminalApi` (<<ref_cna_tr,CNA-TR-API>>)
 | Since      | 2.0
 | Purpose    | Indicates that an error occurred when computing a crypto operation.
 |===
@@ -4139,6 +4141,7 @@ and the *Since* of such a property is the *Since* of the error that carries it.
 | Name       | `CryptoIO`
 | Kind       | Error
 | Namespace  | `calypso.card.transaction`
+| Extends    | `reader.TerminalApi` (<<ref_cna_tr,CNA-TR-API>>)
 | Since      | 2.0
 | Purpose    | Indicates a communication error with the crypto module.
 |===
@@ -4151,6 +4154,7 @@ and the *Since* of such a property is the *Since* of the error that carries it.
 | Name       | `InconsistentData`
 | Kind       | Error
 | Namespace  | `calypso.card.transaction`
+| Extends    | `reader.TerminalApi` (<<ref_cna_tr,CNA-TR-API>>)
 | Since      | 1.2
 | Purpose    | Indicates the detection of inconsistent data.
 |===
@@ -4170,6 +4174,7 @@ The inconsistency falls into one of the following cases:
 | Name       | `InvalidCardSignature`
 | Kind       | Error
 | Namespace  | `calypso.card.transaction`
+| Extends    | `reader.TerminalApi` (<<ref_cna_tr,CNA-TR-API>>)
 | Since      | 1.2
 | Purpose
 | Indicates that the card signature is incorrect.
@@ -4190,6 +4195,7 @@ The inconsistency falls into one of the following cases:
 | Name       | `InvalidCertificate`
 | Kind       | Error
 | Namespace  | `calypso.card.transaction`
+| Extends    | `reader.TerminalApi` (<<ref_cna_tr,CNA-TR-API>>)
 | Since      | 2.1
 | Purpose    | Indicates that a certificate failed validation (signature, validity period, issuer or subject details, constraints, extensions, expiration, revocation).
 |===
@@ -4202,6 +4208,7 @@ The inconsistency falls into one of the following cases:
 | Name       | `InvalidPin`
 | Kind       | Error
 | Namespace  | `calypso.card.transaction`
+| Extends    | `reader.TerminalApi` (<<ref_cna_tr,CNA-TR-API>>)
 | Since      | 2.0
 | Purpose    | Indicates that the provided PIN is invalid.
 |===
@@ -4214,6 +4221,7 @@ The inconsistency falls into one of the following cases:
 | Name       | `SessionBufferOverflow`
 | Kind       | Error
 | Namespace  | `calypso.card.transaction`
+| Extends    | `reader.TerminalApi` (<<ref_cna_tr,CNA-TR-API>>)
 | Since      | 1.2
 | Purpose    | Indicates that the secure session cannot be performed atomically because the modification buffer capacity is insufficient.
 |===
@@ -4226,6 +4234,7 @@ The inconsistency falls into one of the following cases:
 | Name       | `UnauthorizedKey`
 | Kind       | Error
 | Namespace  | `calypso.card.transaction`
+| Extends    | `reader.TerminalApi` (<<ref_cna_tr,CNA-TR-API>>)
 | Since      | 1.0
 | Purpose    | Indicates that the card requires an unauthorized session key.
 |===
