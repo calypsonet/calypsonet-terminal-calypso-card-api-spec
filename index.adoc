@@ -954,7 +954,7 @@ include::uml/class-diagram.puml[Terminal Calypso Card API class diagram]
 | --
 | 3.0
 | Known content of every record, indexed by record number. For a *binary* file, the whole content is carried
-  by record #1. Empty when no record content is known; a record absent from the map has not been read.
+  by record +#1+. Empty when no record content is known; a record absent from the map has not been read.
 |===
 
 [[type_FileHeader]]
@@ -1003,7 +1003,7 @@ include::uml/class-diagram.puml[Terminal Calypso Card API class diagram]
 | `Int`
 | --
 | 1.0
-| Size of a record. For a *counter* file, the original size of record #1; the extra bytes -- the remainder of
+| Size of a record. For a *counter* file, the original size of record +#1+; the extra bytes -- the remainder of
   the division of the file size by 3 -- are not accessible. For a *binary* file, the size of the file.
 
 | `accessConditions`
@@ -1635,10 +1635,10 @@ value exposed here is therefore an *upper bound* of the counter actually held by
 | Since          | 3.0
 | Description
 | Values of the counters carried by the EF whose LID matches, indexed by counter number. Each value is decoded
-  from the 3-byte slice at offset `(n - 1) * 3` of record #1, for both `COUNTERS` and `SIMULATED_COUNTERS`
+  from the 3-byte slice at offset `(n - 1) * 3` of record +#1+, for both `COUNTERS` and `SIMULATED_COUNTERS`
   files; a trailing slice shorter than 3 bytes yields no entry.
 | Parameters     | `lid` -- the LID of the EF whose counter values are requested.
-| Returns        | A `Map<Int, Int>`, empty if record #1 of that EF has not been read yet.
+| Returns        | A `Map<Int, Int>`, empty if record +#1+ of that EF has not been read yet.
   `null` if no EF with this LID is known, or if its type carries no counters.
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
 | Errors         | None.
@@ -1653,10 +1653,10 @@ value exposed here is therefore an *upper bound* of the counter actually held by
 | Since          | 3.0
 | Description
 | Values of the counters carried by the EF whose SFI matches, indexed by counter number. Each value is decoded
-  from the 3-byte slice at offset `(n - 1) * 3` of record #1, for both `COUNTERS` and `SIMULATED_COUNTERS`
+  from the 3-byte slice at offset `(n - 1) * 3` of record +#1+, for both `COUNTERS` and `SIMULATED_COUNTERS`
   files; a trailing slice shorter than 3 bytes yields no entry.
 | Parameters     | `sfi` -- the SFI of the EF whose counter values are requested.
-| Returns        | A `Map<Int, Int>`, empty if record #1 of that EF has not been read yet.
+| Returns        | A `Map<Int, Int>`, empty if record +#1+ of that EF has not been read yet.
   `null` if no EF with this SFI is known, or if its type carries no counters.
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
 | Errors         | None.
