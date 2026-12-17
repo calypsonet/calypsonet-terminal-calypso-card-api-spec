@@ -17,7 +17,7 @@ versions:
         size: "1.9 MB"
       pdf:
         name: "261028-SP-CNATerminalAPI-CalypsoCard_v3.0.0-SNAPSHOT.pdf"
-        size: "3.9 MB"
+        size: "4.0 MB"
   - version: "3.0.0"
     status: stable
     files:
