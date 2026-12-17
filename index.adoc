@@ -104,7 +104,7 @@ include::assets/layout/_colophon.adoc[]
 This document is the official technical specification of the **{doc-name}** standardized
 by the **{organization}** (CNA).
 It defines, in a language-agnostic way (using a notation inspired by the Kotlin language), the interfaces,
-classes, enumerations, errors, structural relationships and behavioural requirements that any conforming
+classes, enumerations, errors, structural relationships and behavioral requirements that any conforming
 implementation of the {doc-name} MUST satisfy.
 
 The {doc-name} is the *application-facing* surface used by terminal applications to operate Calypso transit and ticketing cards.
@@ -215,11 +215,14 @@ order to avoid ambiguity.
 
 === Document Conventions
 
+This document, including its diagrams, is written in American English.
+
 ==== Naming
 
 Type names follow `UpperCamelCase`; operation, parameter and enumeration-member names follow `lowerCamelCase`
 except for enumeration values which use `UPPER_SNAKE_CASE`. Names defined by this specification are reproduced
-as-is in the UML class diagram (<<sec_class_diagram>>).
+as-is in the UML class diagram (<<sec_class_diagram>>). An acronym is written as an ordinary word, capitalized
+on its first letter only.
 
 A name denoting a Boolean states a predicate, never a noun: `is...` for a state or a quality of the subject,
 `has...` for the presence of something, and `should...` for an instruction given to the implementation.
@@ -231,6 +234,12 @@ the present context.
 An accessor names what it gives, and never carries a `get` prefix: a parameterless one is a property, and a
 parameterized one is an operation whose name states what it returns. An operation that is not an accessor
 names its act.
+
+An error names the condition it reports, never the act that produced it, and carries no category word: neither
+`Error`, nor `Failure`, nor `Exception`. The condition may be stated as a defect, as the thing that gave way,
+or as a predicate on its subject; a language binding appends the suffix that language expects. An error that a
+terminal application never handles carries the `Internal` prefix; where it reports the same condition as an
+error of a public API, the rest of its name is that error's name.
 
 An SPI type of a public API carries no `Spi` suffix: its namespace and its name already state the role. The
 suffix is reserved for the internal and contract APIs, where it distinguishes the side one implements from
@@ -610,7 +619,7 @@ The <<ref_cna_tc,CNA-TC-API>>, through which the implementation exchanges APDUs 
 needed, in microseconds:
 
 * a maximum tolerated duration declared on each request (`ApduRequest.apduExchangeMaxDurationUs`), which the reader
-  layer enforces by raising `ApduExchangeDurationExceeded`;
+  layer enforces by raising `InternalApduExchangeDurationExceeded`;
 * the effective duration measured on each response (`ApduResponse.apduExchangeDurationUs`), or `null` when the
   reader does not provide the measurement.
 
@@ -674,7 +683,7 @@ concern, a revocation list a back-office one. They share the following rules.
   client receives a verdict computed where the service lives.
 * They MUST answer without a blocking remote call -- from an in-memory structure or a local cache -- since they run
   inside the contactless window, while the card is in front of the reader.
-* An unobtained verdict is never silently taken for a favourable one. Each of the two sections states what happens
+* An unobtained verdict is never silently taken for a favorable one. Each of the two sections states what happens
   when its service is absent or cannot answer.
 
 [[sec_hce_validity]]
@@ -2517,7 +2526,7 @@ in the crypto module.
 | Errors
 | <<type_CardSignatureNotVerifiable,`CardSignatureNotVerifiable`>>,
   <<type_Crypto,`Crypto`>>,
-  <<type_CryptoIO,`CryptoIO`>>,
+  <<type_CryptoCommunication,`CryptoCommunication`>>,
   <<type_InvalidCardSignature,`InvalidCardSignature`>>
 | Since      | 2.0
 | Purpose    | Common operations for every secure (cryptographically-backed) transaction manager.
@@ -2900,7 +2909,7 @@ an unratified session can no longer be handled as the resumption of an interrupt
 | Pre-conditions | None.
 | Errors
 | <<type_Crypto,`Crypto`>> -- if an error occurred when computing a crypto operation. +
-<<type_CryptoIO,`CryptoIO`>> -- if a communication error with the crypto module occurred (e.g. timeout with the reader or the computing unit, network error, etc.).
+<<type_CryptoCommunication,`CryptoCommunication`>> -- if a communication error with the crypto module occurred (e.g. timeout with the reader or the computing unit, network error, etc.).
 |===
 
 [[op_SymmetricCryptoSecuritySettings_setPinModificationCipheringKey]]
@@ -4133,12 +4142,12 @@ and the *Since* of such a property is the *Since* of the error that carries it.
 | Purpose    | Indicates that an error occurred when computing a crypto operation.
 |===
 
-[[type_CryptoIO]]
-==== Crypto IO
+[[type_CryptoCommunication]]
+==== Crypto Communication
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Name       | `CryptoIO`
+| Name       | `CryptoCommunication`
 | Kind       | Error
 | Namespace  | `calypso.card.transaction`
 | Extends    | `reader.TerminalApi` (<<ref_cna_tr,CNA-TR-API>>)
@@ -4183,8 +4192,10 @@ The inconsistency falls into one of the following cases:
   closed the secure session, but that the card session is *not authentic* because the MAC it produced is wrong.
   This typically happens when the *Digest Authenticate* or *SV Check* status word is `6988h`.
 
-  For a transaction secured by *asymmetric* cryptography (e.g. PKI), this indicates only that the card signature
-  is incorrect.
+  For a transaction secured by *asymmetric* cryptography (e.g. PKI), this indicates that the card signature is
+  incorrect, or that the card certificate failed validation -- a condition the crypto extension reports as
+  `calypso.crypto.asymmetric.certificate.InternalInvalidCertificate` (<<ref_cna_tcca,CNA-TCCA-API>>) and that
+  this error carries as `cause`.
 |===
 
 [[type_InvalidCertificate]]

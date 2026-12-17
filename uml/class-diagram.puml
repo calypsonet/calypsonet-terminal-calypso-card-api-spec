@@ -408,7 +408,7 @@ package "transaction" as transaction {
         +setPinModificationCipheringKey(kif: Byte, kvc: Byte) → Self
 
         +initCryptoContextForNextTransaction() → Unit
-        {method} <size:10><color:#7F8C8D>    ⚠ errors: Crypto, CryptoIO</color></size>
+        {method} <size:10><color:#7F8C8D>    ⚠ errors: Crypto, CryptoCommunication</color></size>
     }
     class "SearchCommandData" as SearchCommandData <<data>> <<green>> {
         +val sfi: Byte
@@ -420,7 +420,7 @@ package "transaction" as transaction {
         +val shouldFetchFirstMatchingResult: Boolean = false
     }
     ' Errors
-    exception "«<back:yellow>TerminalApi</back>»\nSessionBufferOverflow\nUnauthorizedKey\nInvalidPin\nInvalidCertificate\nInconsistentData\nInvalidCardSignature\nCardSignatureNotVerifiable\nCrypto\nCryptoIO" as errors <<error>> <<green>> {
+    exception "«<back:yellow>TerminalApi</back>»\nSessionBufferOverflow\nUnauthorizedKey\nInvalidPin\nInvalidCertificate\nInconsistentData\nInvalidCardSignature\nCardSignatureNotVerifiable\nCrypto\nCryptoCommunication" as errors <<error>> <<green>> {
         +val message: String
         +val cause: Any?
     }
